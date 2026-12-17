@@ -4,6 +4,10 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 
 ---
 
+## Unreleased (with the NEXUS-APP 0.22.0 docs)
+
+- `cli`: env file layers; `.env.nexus.local` holds the nexus layer only (no "project secrets" wording), rules for `ANTHROPIC_*` per project type, variables never injected from env files, incubator section
+
 ## 2026-12-17
 
 - NEXUS-APP 0.21.0: `adrs` (review decisions, change requests, review history, overview, `adr_decide` decisions); new `notifications` page and navigation entry; `textract` (extraction badge, re-run and re-embed, processing banner); `confidentiality` (effective level, fail closed, local endpoint keys); `knowledge-base` (Markdown download); `nexus-link` (model routing, local AI services); `actors` pages rewritten for Model Profiles; `mcp-server` and `dispatch` (Dispatch reply roles, named actor); `project-wizard` and `api` (Taskmaster preflight, OpenCode modes, new routes)
