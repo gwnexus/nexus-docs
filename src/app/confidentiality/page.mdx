@@ -8,6 +8,7 @@ export const sections = [
   { title: 'Policy outcomes', id: 'policy-outcomes' },
   { title: 'Severity levels', id: 'severity-levels' },
   { title: 'External AI processing', id: 'external-ai-processing' },
+  { title: 'Customer classification floor', id: 'customer-classification-floor' },
   { title: 'Override and audit trail', id: 'override-and-audit-trail' },
   { title: 'Evaluation endpoint', id: 'evaluation-endpoint' },
 ]
@@ -70,6 +71,19 @@ The same levels also keep content out of [activity emails](/notifications#classi
 <Note>
   **Behaviour change in 0.20.0:** projects whose effective level is Strictly Confidential no longer use OpenAI embeddings or AWS Textract. Operators who want semantic search for them set `LOCAL_EMBEDDING_URL`.
 </Note>
+
+## Customer classification floor
+
+Since 0.21.0 (ADR-0160) a project cannot be classified below its customer. Database triggers enforce the floor, so it holds for every write path.
+
+- **Exceptions are opt-in per customer:** a platform admin can allow project exceptions on the customer (`allow_project_classification_override`, off by default).
+- **Forcing a lower level** on a project of such a customer needs a platform admin and a reason, and it is audited.
+- **Visible source:** next to a project's level, Nexus shows where it comes from: `customer`, `project` or `project_override` (forced).
+- **Revoking the opt-in** clears every forced project level of that customer. The customer form first warns with the number of affected projects; the audit event `customer.classification_override_revoked` lists them.
+- **Moving a forced project** to another customer clears the forced level (ADR-0161), so the project starts at the new customer's floor.
+- **Lowering a customer's level** needs a platform admin and is audited with both levels (`customer.classification.updated`).
+
+The [effective level](#external-ai-processing) (the stricter of project and customer, or the forced project level) decides external AI processing, extraction and activity email content.
 
 ## Override and audit trail
 

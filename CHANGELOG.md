@@ -4,12 +4,16 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 
 ---
 
-## Unreleased (NEXUS-APP 0.21.0, publish after the release)
+## 2026-12-17
 
 - NEXUS-APP 0.21.0: `adrs` (review decisions, change requests, review history, overview, `adr_decide` decisions); new `notifications` page and navigation entry; `textract` (extraction badge, re-run and re-embed, processing banner); `confidentiality` (effective level, fail closed, local endpoint keys); `knowledge-base` (Markdown download); `nexus-link` (model routing, local AI services); `actors` pages rewritten for Model Profiles; `mcp-server` and `dispatch` (Dispatch reply roles, named actor); `project-wizard` and `api` (Taskmaster preflight, OpenCode modes, new routes)
 - `roadmap`: v0.22.0 with the moved multi-tenant and cost items, v0.21.0 released; `changelog`: v0.21.0; homepage banner for v0.21
 - `ai-gateway`, `dispatch`, `dispatch/engines`: "later 0.20.x update" wording replaced, the Gateway and OpenCode delivery stay planned
 - nexus-gateway 0.3.0 to 0.6.1: `ai-gateway` gets "Runtime behavior" (error codes `policy_stale`, `no_eligible_deployment`, `context_too_long`; reviewed data boundary and advertised surfaces for local models; output-token cap; `effective_profile`; `/health/ready` bundle readback and readiness alerting); link from `actors/model-routing`
+- NEXUS-APP 0.21.0 follow-ups: `confidentiality` (customer classification floor); `languages` and `platform-settings` (date and time display, Languages & formats, browser tool); `actors/model-routing` (Model source and AI Setup); `nexus-link` (node short names, `models` heartbeat in nexus-link 0.21.0); `api` (response changes in 0.21); `security` (release database snapshots, tenant scoping 0.21.3 to 0.21.5); `mcp-server` (0.21.5 role rows); release date 2026-11-24 on `changelog` and `roadmap`
+- `changelog`: v0.21.1 - v0.21.6; `roadmap`: patch releases line
+- nexus-gateway 0.7.0 to 0.9.1: `ai-gateway` runtime behavior (classification source, `restricted` fallback, scheduled context check, probe journal, admission candidates, `policy_revision`)
+- README: environment section
 - New page `claude-code/browser-tool` (ADR-0158): browser tool choice in My Settings, one-time Playwright setup, guided login for protected sites and the session file as a credential, `.vault/screenshots` output and its devbox checks, shot lists, hub auto-login not covered; navigation entry and a link from `claude-code/workspace`
 
 ## 2026-11-14

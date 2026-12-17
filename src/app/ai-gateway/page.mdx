@@ -9,7 +9,7 @@ export const sections = [
   { title: 'Model catalog: Registry and Discover', id: 'model-catalog-registry-and-discover' },
   { title: 'Routing Lab: evidence-based suitability', id: 'routing-lab-evidence-based-suitability' },
   { title: 'Gateway operations', id: 'gateway-operations' },
-  { title: 'Runtime behavior (nexus-gateway 0.3 to 0.6)', id: 'runtime-behavior' },
+  { title: 'Runtime behavior (nexus-gateway 0.3 to 0.9)', id: 'runtime-behavior' },
 ]
 
 # AI Gateway
@@ -110,9 +110,9 @@ A platform-admin-only view that compares a provider's own account usage and cred
 
 - API: `GET /api/admin/cost-reconciliation`
 
-## Runtime behavior (nexus-gateway 0.3 to 0.6) {{ id: 'runtime-behavior' }}
+## Runtime behavior (nexus-gateway 0.3 to 0.9) {{ id: 'runtime-behavior' }}
 
-The gateway service (nexus-gateway) releases 0.3.0 to 0.6.1 change behavior that callers and operators see. All of them require hub 0.21.0. They roll out on staging first; production follows hub 0.21.0.
+The gateway service (nexus-gateway) releases 0.3.0 to 0.9.1 change behavior that callers and operators see. All of them require hub 0.21.0 or later; admission candidates need hub 0.22.0.
 
 ### Error codes
 
@@ -159,6 +159,19 @@ Usage events carry `max_tokens_requested` and `max_tokens_applied`; the hub stor
 
 Since 0.3.0 the usage and decision views can show `effective_profile`, the purpose profile behind a variant: `coding` for `coding@local`.
 
+### Classification source
+
+Since 0.9.0, every routing decision records `classification_source`, where the class it routed on came from: `customer`, `project` or `project_override` as the hub reports it for the project token (see [Customer classification floor](/confidentiality#customer-classification-floor)), `client` when the client's classification header raised the class, or `unknown`. It is provenance only and never a routing input; it needs hub 0.21.0.
+
+Since 0.9.1, `/v1/chat/completions` treats a validated project token without a class from the hub as `restricted`, as `/v1/messages` already did. Before, such a request could route as `internal`.
+
+### Admission probes
+
+- **Context check on a schedule (0.7.0):** interval probes run the `context_window` check themselves when it is due: 6 h after a pass, 1 h after a failure, and on the first interval probe after a gateway restart. On-demand and drift probes still always run it. The hub keeps a passing context check for 24 h only, so local lanes keep their admission without manual probes.
+- **Operator note:** expect a burst of near-full-window requests on the local GPUs right after each gateway restart; each can take up to 180 s.
+- **Probe journal (0.9.0):** the `probe finished` line shows the check as `context=pass (headers <ms>)`, `fail (<reason>)` or `skipped (interval)`.
+- **Admission candidates (0.9.0):** the prober also probes local deployments listed as `probe_targets` in the policy bundle, but never routes them; only promotion to a deployment makes them routable. This needs hub 0.22.0.
+
 ### Messages API responses
 
 Since 0.6.1, `/v1/messages` without `stream` answers with JSON, as the Messages API default. Before, it could answer with an event stream.
@@ -173,6 +186,7 @@ Since 0.6.1, `/v1/messages` without `stream` answers with JSON, as the Messages 
   | `bundle_version` | The hub's canonical content hash of the bundle, also its ETag. |
   | `bundle_schema_version` | Schema of the bundle, for example `"1.3"`. |
   | `bundle_accepted_at` | When the current bundle content was accepted (RFC 3339, UTC). |
+  | `policy_revision` | Since 0.8.0: the hub's policy revision of the accepted bundle. It changes only when the policy changes, not with every node heartbeat; `null` when the hub sends none. |
 
 <Note>
   **Alert on readiness.** A hub outage longer than `stale_fail_secs` (30 minutes by default) stops inference with `policy_stale`. Watch `/health/ready`, not only liveness.

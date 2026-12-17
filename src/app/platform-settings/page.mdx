@@ -30,6 +30,7 @@ Platform configuration is organized into a tabbed settings interface under **Das
 | Section | Since | Purpose |
 | --- | --- | --- |
 | Workspace Profiles | v0.15.0 | Claude Code workspace presets and the system default preset; see [Claude Code Workspace](/claude-code/workspace#managing-presets). The former "Claude Code Workspace" sidebar entry redirects here. |
+| Languages & formats | v0.21.0 | Default languages (formerly the Languages section) and the platform default for date and time display (time zone, format, 12 h or 24 h clock); see [Date and time display](/languages#date-and-time-display). |
 | Dispatch Automation | v0.19.0 | Global switch for Dispatch managers. Off by default; while off, managers only read and deliver nothing. Platform owner only; changes write an audit event. See [Dispatch Control](/dispatch/control#platform-switch). |
 
 **Platform > Directives** (v0.16.0) holds the platform directive catalog: rule texts written once for all projects, with usage and version per rule. See [Directives](/directives#platform-catalog).
@@ -48,6 +49,12 @@ Users can manage their own account.
 ### My Settings > Workspace Profiles
 
 Since v0.15.0, every user chooses a Claude Code workspace preset, switches panels and tabs, sets sizes and personal Zellij settings here. See [Claude Code Workspace](/claude-code/workspace#personal-settings).
+
+Since v0.21.0 the **Browser tool** (None, Claude in Chrome or Playwright) is chosen here as well. Claude in Chrome starts Claude Code with `claude --chrome`; run `nexus pull` and start a new `nexus run` after a change. See [Browser Tool](/claude-code/browser-tool#choosing-the-browser-tool).
+
+### My Settings > Languages & formats
+
+Since v0.21.0, every user sets the answer language, the documentation language and the date and time display here. See [Language Settings](/languages#personal-languages) and [Date and time display](/languages#date-and-time-display).
 
 ### My Settings > Dispatch Runners
 

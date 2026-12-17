@@ -162,7 +162,7 @@ The validator checks:
 
 - Required frontmatter fields are present and correctly typed
 - Permission profile is one of the 5 valid values
-- Model routing: a legacy `route_alias` gets a warning, because the hub binds the actor to the Model Profile with the same slug; set `model_profile` instead (nexus-cli releases after 0.42.0 read `model_profile`, see [Model Routing](/actors/model-routing#imports-and-downloads))
+- Model routing: a legacy `route_alias` gets a warning, because the hub binds the actor to the Model Profile with the same slug; set `model_profile` instead (nexus-cli 0.42.1 and later read `model_profile`, see [Model Routing](/actors/model-routing#imports-and-downloads))
 - Domain tags are valid
 - No invalid field combinations (e.g., `hidden` mode + `opencode` export target)
 - Recommended skills reference existing skill IDs

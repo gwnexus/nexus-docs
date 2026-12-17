@@ -14,6 +14,8 @@ export const sections = [
   { title: 'Secret scanning', id: 'secret-scanning' },
   { title: 'Safe export encoding', id: 'safe-export-encoding' },
   { title: 'Export and path rules (v0.18.0)', id: 'export-and-path-rules-v0-18-0' },
+  { title: 'Release database snapshots (v0.21.0)', id: 'release-database-snapshots-v0-21-0' },
+  { title: 'Tenant scoping (v0.21.3 to v0.21.5)', id: 'tenant-scoping-v0-21-3-to-v0-21-5' },
   { title: 'Related controls', id: 'related-controls' },
 ]
 
@@ -111,6 +113,24 @@ What Nexus sends to developer machines is checked on both sides:
 - **Git settings fail closed.** Invalid fields in a project's Git configuration (for example a written-through `gh` profile) are dropped before they reach the CLI.
 - **Downloads never render inline.** Document downloads are always attachments with `Content-Security-Policy: sandbox` and `nosniff`, so uploaded HTML or SVG cannot run script on the app origin.
 - **Shadowed repositories** keep the devbox workspace out of git and receive a workspace without AI tooling. See [Workspace shadow](/project-settings#workspace-shadow).
+
+## Release database snapshots (v0.21.0)
+
+An encrypted database snapshot precedes every release that changes the database.
+
+- **Mandatory step.** Every production release (and every staging release, for testing) takes a snapshot after validation and before any migration. If the snapshot fails, nothing is migrated or deployed.
+- **Content.** A database dump of the application, authentication, storage and migration-history schemas, with a manifest (environment, commit, run, server version, checksum, extensions, scheduled jobs) and a pre-restore script for extensions and roles. File contents of uploaded documents are not in the dump; they live in object storage.
+- **Storage.** A private, versioned backup store without public or CDN access, encrypted with a dedicated key; snapshots move to archive storage after 30 days. The release pipeline writes through a write-only identity without stored cloud keys and cannot read or delete snapshots.
+- **Restore.** A full restore into a disposable database without network access was tested. Restores always go into a scratch database first.
+- **Planned:** encryption of the archive itself and a scheduled restore test in CI.
+
+## Tenant scoping (v0.21.3 to v0.21.5)
+
+The 0.21.x patch releases close places where a platform user could see or change more than their own projects and customers:
+
+- **Customers (0.21.3):** the customer list, the customer pickers and the new-customer slug check show only customers the user created or is a member of; platform admins still see all. A project can only be created for a customer in the caller's scope (404 otherwise), and logos can only be replaced by someone who manages the customer or the project.
+- **Projects and assets (0.21.4):** `GET /api/agent-files` returns only files of the caller's member projects (or assigned to them); project links need manage access to the target project; assigning another project's skill or agent file needs read access to it; copies to another customer need that customer in scope; stars and favorites need read access. The project member picker offers current members only, and My Work, skill, actor and directive counts cover only what the user can read.
+- **MCP writes (0.21.5):** `af_sync` push needs `project_admin` or `project_editor`; `vl_reply` and `vl_ack` need `letters.reply`; registering a Dispatch runner binding in `attended` or `autonomous` mode needs `letters.reply` in that project. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
 
 ## Related controls
 

@@ -7,6 +7,7 @@ export const sections = [
   { title: 'Authentication', id: 'authentication' },
   { title: 'RBAC model', id: 'rbac-model' },
   { title: 'Base URL', id: 'base-url' },
+  { title: 'Response changes in 0.21', id: 'response-changes-in-0-21' },
   { title: 'API reference', id: 'api-reference' },
 ]
 
@@ -74,6 +75,29 @@ https://nexus.gatewarden.eu/api
 Preflight responses (session and PAT endpoints) no longer return the `environment` or `env` values of MCP server configs; they list the variable names as `environment_keys`. Plugin preflight also redacts `headers` values (listed as `header_keys`) and the user info and query values of an MCP server `url`.
 
 Since 0.21.0 the plugin preflight fails the Taskmaster AI check for projects whose effective classification blocks external AI ("remove the plugin from the project"), and no longer requires `ANTHROPIC_API_KEY` for it. See [Project Wizard](/project-wizard#steps).
+
+## Response changes in 0.21
+
+Behaviour that API clients (nexus-cli, the gateway, scripts) can observe since 0.21.0:
+
+| Endpoint or tool | Change |
+| --- | --- |
+| `af_export` (`POST /api/mcp/agent-files`) | 503 when the project or customer classification cannot be read (fail closed). With `execution_mode = nexus_gateway`, profiles carry `local_eligible`, so `@local` variants and `local_only` actors render correctly; a `local_only` actor without an own-hardware model is left out with the warning `local_only_unroutable` |
+| `actor_export` (`POST /api/mcp/actors`) | Additive `warnings` array with `direct_profile_unresolved` and `local_only_unroutable`, like `af_export` |
+| `dispatch_forward` | Clears `assignee_named_actor_id`: the forwarded Dispatch addresses the destination project, not an actor of the previous one |
+| `PATCH /api/actors/:id`, `PATCH /api/provider-deployments`, `POST /api/model-routes/link`, AI Setup withdraw | Conditional on the state read before; a concurrent change answers 409 |
+| `PATCH /api/route-policies` | An explicit `version` must be an integer greater than the stored one, otherwise 400 |
+| `POST`, `PATCH /api/model-profiles` | A `slug` containing `@` is refused with 400 (`@` is the gateway's locality suffix) |
+| `GET /api/provider-deployments` | When the admission transition record cannot be read, local deployments keep `max_classification` and carry `guards_unavailable: true` without `surfaces` |
+| `POST /api/nodes/:nodeId/heartbeat` | `signing_key_fingerprints` is always replaced by the current report: `null` (absent or invalid) means unknown keys, `[]` means none loaded |
+| `adr_decide`, `adr_submit` | 409 on a concurrent decision or submit; review texts are text of at most 10,000 characters, otherwise 400 |
+
+Tenant scoping in 0.21.3 and 0.21.4:
+
+- `POST /api/projects` rejects a `customer_id` outside the caller's customer scope with 404.
+- `POST /api/projects/:id/links` needs manage access to the target project as well, otherwise 404.
+- `GET /api/agent-files` returns, for users who are not platform admins, only agent files of their member projects or assigned to them.
+- `POST /api/logos` checks that the caller manages the customer or the project (`project.manage`).
 
 ## API reference
 

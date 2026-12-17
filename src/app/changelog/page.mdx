@@ -4,6 +4,7 @@ export const metadata = {
 }
 
 export const sections = [
+  { title: 'v0.21.1 - v0.21.6', id: 'v0-21-1-v0-21-6' },
   { title: 'v0.21.0', id: 'v0-21-0' },
   { title: 'v0.20.0', id: 'v0-20-0' },
   { title: 'v0.19.2', id: 'v0-19-2' },
@@ -50,9 +51,22 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 
 ---
 
+## v0.21.1 - v0.21.6
+
+**Patch releases with tighter tenant scoping and role checks.** Released 2026-12-04 to 2026-12-07. Full list: the `[0.21.1]` to `[0.21.6]` sections of the NEXUS-APP `CHANGELOG.md`.
+
+- **v0.21.1:** Claude Code agents may read `.env*` files again by default (ADR-0168). A project can deny it in the Claude Code Experience panel, group "Env files" (`claude_experience.env_read: deny`, or `nexus env set claude.env-read deny`), which writes the read rules for the secret env file names as before; the next `nexus pull` with nexus-cli 0.52.1 or later removes the old rules.
+- **v0.21.2:** the actors `spark-coder` (profile `coding`) and `spark-review` (profile `local-secure`) are created in every tenant with locality `local_only`; `claude-default` gets its updated display name, summary and profile.
+- **v0.21.3:** platform users see only their own customers; projects can only be created for a customer in the caller's scope, and logo changes need manage access. See [Tenant scoping](/security#tenant-scoping-v0-21-3-to-v0-21-5).
+- **v0.21.4:** agent files, project links, assignments, project copies, stars and favorites, the member picker and the dashboard counts are scoped to the user's projects.
+- **v0.21.5:** `af_sync` push needs `project_admin` or `project_editor`; `vl_reply` and `vl_ack` need `letters.reply`; Dispatch runner bindings in `attended` or `autonomous` mode need `letters.reply`. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
+- **v0.21.6:** "Degrade to Community User" and "Suspend User" clear the platform role reliably; a request without an explicit `platform_role` is rejected with 400.
+
+---
+
 ## v0.21.0
 
-**ADR review decisions with conditions and change requests, project activity emails with a daily digest, and your own AI hardware connected to model routing, with local OCR and embeddings you can see and re-run. Actors route only through their Model Profile.** Released RELEASE-DATE-0.21.0. Full list: the `[0.21.0]` section of the NEXUS-APP `CHANGELOG.md` (tag `v0.21.0`). Run `nexus pull` in every project afterwards.
+**ADR review decisions with conditions and change requests, project activity emails with a daily digest, and your own AI hardware connected to model routing, with local OCR and embeddings you can see and re-run. Actors route only through their Model Profile.** Released 2026-11-24. Full list: the `[0.21.0]` section of the NEXUS-APP `CHANGELOG.md`. Run `nexus pull` in every project afterwards.
 
 <Note>
   **Not part of 0.21.0:** the AI Model Gateway itself stays unavailable to users until provider-key verification and release checks are complete; Automatic Dispatch delivery for OpenCode is planned for a later update; the self-hosted distribution is planned after MVP validation. Multi-tenant support, organization routing, self-service onboarding, the nexus-cli organization context, Stripe billing and cost control moved to v0.22.0 (see [Roadmap](/roadmap)).
@@ -64,6 +78,8 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 - **Activity emails for classified projects** carry no content, only that something changed and a link; the bell stays complete. See [Notifications](/notifications#classified-projects).
 - **Taskmaster AI** is refused by the plugin preflight for projects whose effective classification blocks external AI; `ANTHROPIC_API_KEY` is optional for it. See [Project Wizard](/project-wizard#steps).
 - **Fail closed:** if the project or customer level cannot be read, OpenAI embeddings and Textract are not used for that call. See [External AI processing](/confidentiality#external-ai-processing).
+- **Customer classification floor** (ADR-0160, ADR-0161): a project cannot be classified below its customer unless the customer allows exceptions; forcing a lower level needs a platform admin and an audited reason; the source of a level (customer, project, forced) is shown next to it. See [Customer classification floor](/confidentiality#customer-classification-floor).
+- **Release database snapshots:** every release that changes the database takes an encrypted snapshot first; a failed snapshot stops the release. See [Release database snapshots](/security#release-database-snapshots-v0-21-0).
 
 ### Added
 
@@ -76,6 +92,10 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 - **AI Hardware (BYOHW):** the node page lists its gateway deployments and the model profiles routing to it; platform admins add a model as a local deployment. See [Model routing](/nexus-link#model-routing).
 - **Local AI services** panel for platform admins (configured, reachable, model served, extraction jobs of the last 7 days). See [Local AI services](/nexus-link#local-ai-services).
 - **Local endpoints with keys:** `LOCAL_VISION_API_KEY` and `LOCAL_EMBEDDING_API_KEY` are sent as bearer token.
+- **Date and time display:** a platform default and a personal setting under Languages & formats (time zone, US, UK, German or ISO format, 12 h or 24 h clock); API responses, exports and emails stay in UTC. See [Date and time display](/languages#date-and-time-display).
+- **Model source and AI Setup:** the actor's Model source drawer picks a Claude Code session model or a lane on own hardware; project owners request profile or locality changes in AI Setup, and an approved change applies to every project that uses the actor. See [Model source and AI Setup](/actors/model-routing#model-source-and-ai-setup).
+- **Browser tool per user** (None, Claude in Chrome or Playwright) in My Settings, with the screenshot skill for Playwright. See [Browser Tool](/claude-code/browser-tool).
+- **API changes for integrators:** 409 on concurrent writes, `af_export` 503 fail closed, `actor_export` warnings, `dispatch_forward` clears the named actor, no `@` in model profile slugs. See [Response changes in 0.21](/api#response-changes-in-0-21).
 
 ### Changed
 
@@ -84,9 +104,11 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 - The documents, document detail and ADR pages use the **effective confidentiality level** (the stricter of project and customer) like the backend; the processing banner follows the server configuration. See [Processing banner](/textract#processing-banner).
 - **Settings > Notifications** reworked: project activity per category, globally and per project, "Send my digest now"; Product news as three switches.
 - A superseding ADR must belong to the same project.
-- AI Hardware: a node silent for more than five minutes shows offline; "AI Hardware: Enabled" in User management follows the `ai_hardware` flag or the platform admin role.
+- AI Hardware nodes are named by their short ordinal name (Spark-01, Spark-02) everywhere; a node silent for more than five minutes shows offline; "AI Hardware: Enabled" in User management follows the `ai_hardware` flag or the platform admin role.
 - The legacy "Local models" (DGX Spark) section of the project form and its direct `dgx-spark` export provider were removed; projects with `spark_models` get the export warning `legacy_local_models`.
 - The ACME Inc. sample customer is an internal template customer and shows in the customer and project lists.
+- Only the three Claude Code actors are visible until v0.22.0; `claude-default` is the default actor of Claude Code projects.
+- AI Gateway work for operators only (admission of local deployments on probes, Routing Lab, own-hardware overview); the gateway is not available to users. Gateway releases 0.3.0 to 0.9.1 are described under [Runtime behavior](/ai-gateway#runtime-behavior).
 
 ### Fixed
 

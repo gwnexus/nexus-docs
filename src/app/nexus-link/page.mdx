@@ -130,7 +130,9 @@ Since NEXUS-APP 0.21.0 AI Hardware nodes are connected to model routing (BYOHW).
 - the gateway deployments that run on the node, and whether each serves live traffic;
 - the model profiles that route to it.
 
-Platform admins link catalog entries that point at the node, or add a model as a new local deployment; it runs a smoke test and then the usual admission. When the heartbeat reports the models a node serves (`models`, planned for an upcoming nexus-link release), they are listed with **Add to gateway**. Existing local deployments were linked to their node by endpoint host. API: `GET` and `POST /api/nodes/<nodeId>/models`.
+Platform admins link catalog entries that point at the node, or add a model as a new local deployment; it runs a smoke test and then the usual admission. When the heartbeat reports the models a node serves (`models`), they are listed with **Add to gateway**. nexus-link 0.21.0 and later send it when `agent.models_url` points to the node's local OpenAI-compatible runtime (LiteLLM or vLLM); `agent.models_api_key` is an optional key for that runtime and is never sent to the backend. The agent sends a heartbeat every `agent.heartbeat_sec` seconds (default 60). Existing local deployments were linked to their node by endpoint host. API: `GET` and `POST /api/nodes/<nodeId>/models`.
+
+Nodes are named by their short ordinal name everywhere (for example **Spark-01**, **Spark-02**): node cards, the hardware list and the node page lead with it, and the display name follows in gray.
 
 A node's status follows its last heartbeat: a node silent for more than five minutes shows **offline** in the list and on its page, with a hint, instead of keeping the last reported "online".
 

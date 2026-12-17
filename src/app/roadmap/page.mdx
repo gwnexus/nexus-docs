@@ -63,7 +63,7 @@ Planned for a later update, not yet available to users. Availability will be ann
 
 ## Released
 
-### v0.21.0 (RELEASE-DATE-0.21.0)
+### v0.21.0 (November 2026)
 
 **ADR reviews, activity emails and your own AI hardware**
 
@@ -72,9 +72,12 @@ Planned for a later update, not yet available to users. Availability will be ann
 - ADR and agent document downloads as Markdown, several as one zip; status quick filters including "Needs my review"
 - Your own AI hardware (BYOHW): a node page shows the models it serves and which model profiles route to it; platform admins add a node's models as local deployments (see [Model routing](/nexus-link#model-routing))
 - Local OCR and embeddings you can see: a status panel for the local models, how each document's text was obtained and why one has none, a banner that follows the server setup, and [re-run extraction or re-embed](/textract#re-run-extraction-and-re-embed) per document
-- Simpler actors: one Model field (the model profile); legacy route aliases are bound to profiles and removed
+- Simpler actors: one Model field (the model profile); legacy route aliases are bound to profiles and removed; project owners request model changes in [AI Setup](/actors/model-routing#model-source-and-ai-setup)
+- [Customer classification floor](/confidentiality#customer-classification-floor): a project cannot be classified below its customer without an audited exception
+- [Date and time display](/languages#date-and-time-display) per user and as a platform default
 - Security: [Dispatch replies and state changes follow the project role matrix](/mcp-server#permissions-on-write-tools); Taskmaster AI is refused for classified projects
 - The AI Gateway itself stays unavailable to users until provider-key verification and release checks are done
+- Patch releases v0.21.1 to v0.21.6 (December 2026) tighten tenant scoping and role checks; see [v0.21.1 - v0.21.6](/changelog#v0-21-1-v0-21-6)
 - See the [v0.21.0 release notes](/changelog#v0-21-0)
 
 ### v0.20.0 (November 2026)

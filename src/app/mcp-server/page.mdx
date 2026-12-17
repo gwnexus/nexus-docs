@@ -129,7 +129,7 @@ The server organizes its 62 tools into four layers:
 
 ## Permissions on write tools
 
-Since NEXUS-APP 0.19.1, extended in 0.20.0, the backend applies the project role matrix to these MCP tools, the same rules as in the dashboard. Calls that were allowed before now answer 403. Platform admins pass every project role check.
+Since NEXUS-APP 0.19.1, extended in 0.20.0, 0.21.0 and 0.21.5, the backend applies the project role matrix to these MCP tools, the same rules as in the dashboard. Calls that were allowed before now answer 403. Platform admins pass every project role check.
 
 | Tools | Required role |
 | --- | --- |
@@ -145,6 +145,9 @@ Since NEXUS-APP 0.19.1, extended in 0.20.0, the backend applies the project role
 | `vl_create`, `dispatch_create` (0.20.0) | `letters.create` in the sender project: `project_admin` or `project_editor` |
 | `dispatch_reply`, `dispatch_ack`, `dispatch_assign`, `dispatch_forward`, `dispatch_resolve`, `dispatch_close` (0.21.0) | `letters.reply` in the sending or the receiving project: `project_admin`, `project_editor` or `project_reviewer` |
 | `dispatch_sweep` with `acknowledge_non_blocking` (0.21.0) | same as `dispatch_ack`; without it any member can sweep |
+| `vl_reply`, `vl_ack` (0.21.5) | `letters.reply` in the recipient or the sender project, like `dispatch_reply`; `vl_reply` rejects an unknown `new_status` or a malformed `assignee` with 400 |
+| `af_sync` with `direction: push` (0.21.5) | `project_admin` or `project_editor`, like `af_update`; pulls and `af_sync_check` stay open to readers and no longer change the shared sync state |
+| `runner_register` with a binding in `attended` or `autonomous` mode (0.21.5) | `letters.reply` in that project; `notify` and `off` bindings stay open to viewers |
 
 Since NEXUS-APP 0.21.0 **viewers** also get 403 on Dispatch replies and state changes; they keep read access (GH #80). Runner tokens keep their own scopes.
 

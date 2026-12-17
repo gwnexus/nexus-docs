@@ -12,6 +12,7 @@ export const sections = [
   { title: 'How the language is resolved', id: 'how-the-language-is-resolved' },
   { title: 'Rules agents get', id: 'rules-agents-get' },
   { title: 'Setting languages from the CLI', id: 'setting-languages-from-the-cli' },
+  { title: 'Date and time display', id: 'date-and-time-display' },
   { title: 'Upgrading to 0.17.0', id: 'upgrading-to-0-17-0' },
 ]
 
@@ -34,15 +35,15 @@ Six languages are offered, each shown with its flag: **English**, **German**, **
 
 | Level | Where | Documentation | Agent answers |
 | --- | --- | --- | --- |
-| **Platform** | Platform settings > Languages (platform owner only) | Default for every project without its own value | Default for every project without its own value |
+| **Platform** | Platform settings > Languages & formats (platform owner only) | Default for every project without its own value | Default for every project without its own value |
 | **Project** | Project form > Basics > Languages, and the directives panel | Applies to the project | Applies to every member of the project |
-| **Personal** | My Settings > Languages | Pre-selects the value when you create a project | Replaces the project's answer language for you only |
+| **Personal** | My Settings > Languages & formats | Pre-selects the value when you create a project | Replaces the project's answer language for you only |
 
 Every dropdown also offers **No rule**: the level then renders no rule for that language and stops the inheritance.
 
 ## Platform defaults
 
-The platform owner sets both defaults under **Platform settings > Languages**. Projects without their own value follow them live: a change reaches agents on the next `nexus pull`, no project has to be edited.
+The platform owner sets both defaults under **Platform settings > Languages & formats** (named Languages before 0.21.0). Projects without their own value follow them live: a change reaches agents on the next `nexus pull`, no project has to be edited.
 
 The defaults on the hosted platform are **English** for documentation and **German** for agent answers.
 
@@ -59,7 +60,7 @@ The group is not shown in quick mode; quick projects inherit both languages. The
 
 ## Personal languages
 
-Under **My Settings > Languages**:
+Under **My Settings > Languages & formats** (named Languages before 0.21.0):
 
 - **Documentation language:** pre-selected when you create a project. A shared repository always follows the project or platform setting, so this never changes an existing project.
 - **Answer language:** the language agents answer you in, in every project. It replaces the project's answer language for you only. "Follow the project" removes your own setting.
@@ -110,6 +111,19 @@ nexus env set policy.response_language=unset  # inherit the platform default
 ```
 
 `none` means no rule; an unset value (`unset` or `null`) inherits the platform default. Run `nexus pull` afterwards and restart the agent sessions.
+
+## Date and time display
+
+Since 0.21.0, dates and times in the hub follow a platform default and a personal setting, both under **Languages & formats**:
+
+| Level | Where | Who |
+| --- | --- | --- |
+| Platform default | Platform settings > Languages & formats | Platform owner |
+| Personal | My Settings > Languages & formats | Every user |
+
+Both set the **time zone**, the **format** (US, UK, German or ISO) and a **12 h or 24 h clock**, with a live preview. "Use my browser's time zone" fills in the time zone of the current browser. The personal setting wins over the platform default; without any setting the output stays as before (en-US, UTC).
+
+Projects, sessions, Dispatches, ADRs, documents, customers, users, comments and the hardware pages use the resolved setting. API responses, audit payloads, exports and emails stay in UTC.
 
 ## Upgrading to 0.17.0
 
