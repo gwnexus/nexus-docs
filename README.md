@@ -32,6 +32,16 @@ npm run build
 npm run start
 ```
 
+## Environment
+
+The site reads no environment variables at build or run time. The only build
+setting is `NODE_VERSION` in `netlify.toml` (not a secret); deploy access is
+handled by the Netlify Git integration, so no deploy token is kept in the
+repository.
+
+Local `.env*` files are git-ignored (only `.env.example` would be tracked). Keep
+any local env file that holds a token at mode 600 and never commit it.
+
 ## Content
 
 All documentation pages are MDX files under `src/app/`. Each route corresponds
