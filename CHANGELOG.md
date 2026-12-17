@@ -10,6 +10,7 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 - `roadmap`: v0.22.0 with the moved multi-tenant and cost items, v0.21.0 released; `changelog`: v0.21.0; homepage banner for v0.21
 - `ai-gateway`, `dispatch`, `dispatch/engines`: "later 0.20.x update" wording replaced, the Gateway and OpenCode delivery stay planned
 - nexus-gateway 0.3.0 to 0.6.1: `ai-gateway` gets "Runtime behavior" (error codes `policy_stale`, `no_eligible_deployment`, `context_too_long`; reviewed data boundary and advertised surfaces for local models; output-token cap; `effective_profile`; `/health/ready` bundle readback and readiness alerting); link from `actors/model-routing`
+- New page `claude-code/browser-tool` (ADR-0158): browser tool choice in My Settings, one-time Playwright setup, guided login for protected sites and the session file as a credential, `.vault/screenshots` output and its devbox checks, shot lists, hub auto-login not covered; navigation entry and a link from `claude-code/workspace`
 
 ## 2026-11-14
 
