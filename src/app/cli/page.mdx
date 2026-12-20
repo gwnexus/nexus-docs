@@ -336,7 +336,7 @@ Nexus project belongs to exactly one layer, and the layer decides its file:
 
 **Incubator.** A variable that has no home yet may sit at the end of `.env.nexus.local` with one comment line giving the date and purpose (`# 2026-12-17 incubator: <purpose>`), until it moves to its layer within the release line.
 
-To keep the values encrypted in the repository instead of in plaintext files, see [Env Setup](/env-setup).
+Plain files are the default. A project can choose to keep the values encrypted in the repository instead, see [Env Setup](/env-setup).
 
 Keep every env file that holds a secret at mode 600, and let `.gitignore` ignore `.env*` with exceptions only for templates such as `.env.example`.
 

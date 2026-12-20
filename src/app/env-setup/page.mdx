@@ -1,9 +1,10 @@
 export const metadata = {
   title: 'Env Setup',
-  description: 'Keep environment settings encrypted in the repository with SOPS, age and a YubiKey: first setup, editing values, adding keys, recipients, key loss, migration from plaintext .env files, and how agents are kept away from secrets.',
+  description: 'Optional: protect the env files of a project with SOPS, age and a YubiKey instead of plain .env files: first setup, editing values, adding keys, recipients, key loss, migration from plaintext .env files, and how agents are kept away from secrets.',
 }
 
 export const sections = [
+  { title: 'Do you need this?', id: 'do-you-need-this' },
   { title: 'How it works', id: 'how-it-works' },
   { title: 'Tools', id: 'tools' },
   { title: 'First setup on a machine', id: 'first-setup-on-a-machine' },
@@ -19,9 +20,21 @@ export const sections = [
 
 # Env Setup
 
-Keep environment settings (key/value pairs) encrypted in the repository, and decrypt them only with a hardware key in your hand. {{ className: 'lead' }}
+How to protect a project's env files with SOPS, if you choose to: encrypted in the repository, decrypted only with a hardware key in your hand. {{ className: 'lead' }}
 
-This is the recommended way for Nexus projects to store env secrets (ADR-0185, ADR-0187). The NEXUS-APP repository uses it since the 0.22.0 release line.
+## Do you need this? {{ id: 'do-you-need-this' }}
+
+**No, it is optional.** Plain `.env` files are the default for every Nexus project. You need neither SOPS nor age nor a YubiKey to work with Nexus, and nothing changes in a project that does not switch over.
+
+| | Plain `.env` files (default) | Encrypted env files (opt-in) |
+| --- | --- | --- |
+| **Where the values are** | Untracked files on each machine | Encrypted in the repository |
+| **What you need** | Nothing extra | `sops`, `age` and a key for everyone who decrypts |
+| **Good for** | Most projects | Projects that share many secrets, or want history and review for them |
+
+With plain files, keep every file that holds a secret out of git and at mode 600, and follow the [env file layers](/cli#env-file-layers).
+
+The rest of this page describes the encrypted setup. The NEXUS-APP repository uses it since the 0.22.0 release line (ADR-0185, ADR-0187).
 
 <Note>
   The `make` targets on this page come from the NEXUS-APP repository. They are thin wrappers around `sops` and are not installed by `nexus pull`. In another project, add equivalent scripts or use the plain commands in the [command reference](#command-reference).
@@ -342,7 +355,7 @@ The setting does not hide what an agent needs to run: `nexus run` still passes t
 
 **The pre-commit guard** refuses a file under `secrets/` that has no SOPS metadata or holds a value in clear. After that, gitleaks scans the staged changes. The guard only runs when `core.hooksPath` is set, see [first setup](#first-setup-on-a-machine).
 
-**No plaintext fallback.** When an encrypted source exists, the scripts ignore a plaintext file with the same role. Without `sops` or a usable key they stop with an error. A fallback would silently use old values, and it would give everyone a reason to keep plaintext copies.
+**No plaintext fallback in a switched project.** When an encrypted source exists, the scripts ignore a plaintext file with the same role. Without `sops` or a usable key they stop with an error. A fallback would silently use old values, and it would give everyone a reason to keep plaintext copies.
 
 **CI does not decrypt these files.** It uses its own GitHub Actions secrets.
 
@@ -363,5 +376,7 @@ The setting does not hide what an agent needs to run: `nexus run` still passes t
 For direct `sops` calls, add `--input-type dotenv --output-type dotenv`. `sops decrypt` prints the values to the terminal: never run it in an agent session, and redirect it only into a git-ignored file with mode 600.
 
 ## Planned
+
+A project setting `policy.env_secrets` is planned, with the values `plain` (default) and `sops`. It will mark the projects that use encrypted env files. There is no version for it yet; today, the choice is made in the repository alone.
 
 `nexus run` is planned to decrypt `secrets/nexus.enc.env` in memory. The generated `.env.nexus.local` then goes away. This is not available yet; until then, run `make nexus-env` after a change.

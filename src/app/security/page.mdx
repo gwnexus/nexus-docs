@@ -152,7 +152,7 @@ A part of an address, such as a domain, never matches. Suspended and deleted use
 - **Secrets in workspaces:** saving a blueprint or fork (dashboard and `ws_push`) is refused with 400 `secret_detected` when a field looks like it holds a secret: API keys, tokens, private keys, URLs with a password, or a literal value in a variable named like a secret. References such as `$VAR` and file paths stay allowed. The answer names the field, never the value.
 - **Contracts:** signed customer files can be downloaded only by platform admins and the person who created the customer.
 - **Internal customers:** only platform admins can create them or change the internal flag.
-- **Env secrets in repositories:** keep them encrypted, see [Env Setup](/env-setup).
+- **Env files:** plain `.env` files outside git stay the default. A project can choose to keep them encrypted in the repository, see [Env Setup](/env-setup).
 
 ## Related controls
 

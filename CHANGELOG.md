@@ -12,7 +12,7 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 - `platform-settings`: Manage access (ADR-0177); `source-control`: PR review bot (ADR-0181); `project-settings`: personal address on by default; `security`: user search, checks and secrets in 0.22.0
 - `mcp-server`, `mcp-tools`: nexus-mcp 0.15.0, 72 tools; `api`: response changes in 0.22; `cli`: upgrade note for nexus-cli 0.55.0; `dispatch`, `skills`: epics and `/nexus-test-plan`
 - `changelog`: v0.22.0 and v0.21.7; `roadmap`: v0.22.0 released, multi-tenant and cost items moved to v0.23.0; homepage banner for v0.22
-- New page `env-setup` (ADR-0185, ADR-0187): encrypted env files with SOPS, age and a YubiKey; first setup, everyday tasks, recipients, key loss and recovery, migration, check findings, agents and safety; navigation entry and a link from `cli`
+- New page `env-setup` (ADR-0185, ADR-0187): encrypted env files with SOPS, age and a YubiKey as an opt-in, plain `.env` files stay the default; first setup, everyday tasks, recipients, key loss and recovery, migration, check findings, agents and safety; navigation entry and a link from `cli`
 - `cli`: env file layers; `.env.nexus.local` holds the nexus layer only (no "project secrets" wording), rules for `ANTHROPIC_*` per project type, variables never injected from env files, incubator section
 
 ## 2026-12-17
