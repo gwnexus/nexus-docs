@@ -69,6 +69,8 @@ In both engines the agent does the work. The Dispatch manager never answers, res
 | `status_update` | Report progress or completion |
 | `handover` | Transfer context or ownership |
 
+Since v0.22.0 several Dispatches on one theme can be grouped under an **epic**, also when they go to different projects. See [Epics and Links](/work-hierarchy).
+
 ## Status lifecycle
 
 Terminal states: `closed` and `cancelled`. Allowed transitions:
@@ -153,7 +155,7 @@ Since v0.19.0 the server records who wrote each message instead of trusting the 
 
 `dispatch_get` returns these fields, and the detail page shows authors by name, with unproven agent claims marked.
 
-Every change also writes an event (`created`, `status_changed`, `assigned`, `rerouted`, `message_added`) to an append-only feed. Events carry metadata only, never message bodies. The Dispatch manager reads this feed, and [Dispatch Control](/dispatch/control) shows it as activity.
+Every change also writes an event (`created`, `status_changed`, `assigned`, `rerouted`, `message_added`, and `parent_changed` since v0.22.0) to an append-only feed. Events carry metadata only, never message bodies. The Dispatch manager reads this feed, and [Dispatch Control](/dispatch/control) shows it as activity.
 
 ## MCP tools
 
@@ -171,6 +173,8 @@ Every change also writes an event (`created`, `status_changed`, `assigned`, `rer
 | `dispatch_sweep` | Session-start overview: blocking, overdue, waiting on me, new assignments |
 | `dispatch_get` | Fetch a Dispatch with timeline, participants and message authors |
 | `dispatch_related` | Find structurally related Dispatches (loop prevention) |
+| `dispatch_move` | Move a Dispatch under an epic, or out of it (0.22.0) |
+| `dispatch_link`, `dispatch_unlink` | Typed links to tasks and Dispatches (0.22.0) |
 
 `dispatch_forward` and `dispatch_assign` refuse resolved, closed and cancelled Dispatches.
 

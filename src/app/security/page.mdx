@@ -16,6 +16,8 @@ export const sections = [
   { title: 'Export and path rules (v0.18.0)', id: 'export-and-path-rules-v0-18-0' },
   { title: 'Release database snapshots (v0.21.0)', id: 'release-database-snapshots-v0-21-0' },
   { title: 'Tenant scoping (v0.21.3 to v0.21.5)', id: 'tenant-scoping-v0-21-3-to-v0-21-5' },
+  { title: 'User search (v0.22.0)', id: 'user-search-v0-22-0' },
+  { title: 'Checks and secrets (v0.22.0)', id: 'checks-and-secrets-v0-22-0' },
   { title: 'Related controls', id: 'related-controls' },
 ]
 
@@ -132,6 +134,26 @@ The 0.21.x patch releases close places where a platform user could see or change
 - **Projects and assets (0.21.4):** `GET /api/agent-files` returns only files of the caller's member projects (or assigned to them); project links need manage access to the target project; assigning another project's skill or agent file needs read access to it; copies to another customer need that customer in scope; stars and favorites need read access. The project member picker offers current members only, and My Work, skill, actor and directive counts cover only what the user can read.
 - **MCP writes (0.21.5):** `af_sync` push needs `project_admin` or `project_editor`; `vl_reply` and `vl_ack` need `letters.reply`; registering a Dispatch runner binding in `attended` or `autonomous` mode needs `letters.reply` in that project. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
 
+## User search (v0.22.0)
+
+The user search no longer reveals whether an email address has an account (ADR-0178).
+
+| Who searches | What they find |
+| --- | --- |
+| Platform users | By name or nickname: people who share a customer or project with them. By email: only with the complete address. |
+| Project admins | Also a complete address outside that circle, at most 20 such lookups per minute |
+| Platform admins | The full directory |
+
+A part of an address, such as a domain, never matches. Suspended and deleted users do not appear.
+
+## Checks and secrets (v0.22.0)
+
+- **Rights at the write:** role, classification and payer are checked again in the moment a change is saved, not only when the form opens. A right that was revoked meanwhile stops the save, and a project always keeps at least one project admin.
+- **Secrets in workspaces:** saving a blueprint or fork (dashboard and `ws_push`) is refused with 400 `secret_detected` when a field looks like it holds a secret: API keys, tokens, private keys, URLs with a password, or a literal value in a variable named like a secret. References such as `$VAR` and file paths stay allowed. The answer names the field, never the value.
+- **Contracts:** signed customer files can be downloaded only by platform admins and the person who created the customer.
+- **Internal customers:** only platform admins can create them or change the internal flag.
+- **Env secrets in repositories:** keep them encrypted, see [Env Setup](/env-setup).
+
 ## Related controls
 
 The following controls documented elsewhere form part of the same security posture.
@@ -140,6 +162,7 @@ The following controls documented elsewhere form part of the same security postu
 | --- | --- |
 | Confidentiality action gating | [Confidentiality Action Gating](/confidentiality) |
 | Audit log and SIEM export | [Audit Log and SIEM](/audit-siem) |
+| Suspending and deleting users | [Manage access](/platform-settings#manage-access) |
 | Feature-flag entitlements | [Feature Flags](/feature-flags) |
 | C&C channel security (Ed25519, AES-256-GCM) | [Changelog v0.8.0](/changelog#v0-8-x-june-2026) |
 | Envelope encryption | [Changelog v0.6.10](/changelog#v0-6-x-april-may-2026) |

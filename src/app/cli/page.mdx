@@ -567,6 +567,16 @@ nexus dispatch status             # one-off view of incoming and outgoing Dispat
 
 ## Upgrading
 
+For NEXUS-APP 0.22.0, use nexus-cli **0.55.0**:
+
+- **Start gate:** a project on the Nexus Gateway starts only with a confirmed payer and a current answer from Nexus, so not with `--no-db` or offline. Other projects still start offline with the answer of the last `nexus pull`.
+- **Exit codes** of `nexus preflight`, `nexus status` and `nexus run`: 0 ready, 10 refused by the start gate, 11 a check failed or changes are pending, 20 not linked or not logged in, 30 Nexus not reachable, 1 unexpected error. Check scripts that expected 0 or 1. `--json` prints one object.
+- **Env files:** `nexus run` warns about variables in `.nexus/env` and `.env.nexus.local` that are outside its allow-list. They are still exported; the next minor release stops that. Allow more names with `[env] allow = ["NAME", "PREFIX_*"]` in an untracked `.nexus/config.toml`.
+- **Review bot:** `nexus pull` can manage the review block of `.coderabbit.yaml`, see [PR review bot](/source-control#pr-review-bot).
+- **Epics** in `nexus dispatch status` and the dispatches pane, see [Epics and Links](/work-hierarchy).
+
+Then run `nexus pull` in every project for the updated skills and rules.
+
 For NEXUS-APP 0.20.0, use nexus-cli **0.42.0**: Dispatch notices without titles are its default, and the plugin variable checks of `nexus preflight` need hub 0.20.0. Then restart the Dispatch listener (`nexus dispatch listen`) or the dispatches pane, and run `nexus pull` in every project for the new core skill versions (migrations 0311 and 0312). `nexus dispatch runner titles on` brings the title back into notices.
 
 A setup that pins `api_url` in `.nexus/config.toml` but keeps the token only in the environment, a token-only `.mcp.json` or the global credentials stops reaching the API from the hooks of nexus-core 1.5.2. Fix it with any one of: set `NEXUS_TRUSTED_API_URLS`, use the same host as the global config, or run `nexus link` / `nexus pull` so the project `credentials.toml` holds the token. See [nexus-core](/claude-code/plugins#nexus-core).

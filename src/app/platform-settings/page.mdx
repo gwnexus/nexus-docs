@@ -1,11 +1,12 @@
 export const metadata = {
   title: 'Platform and User Settings',
-  description: 'Tenant management, platform settings including the Dispatch Automation switch, editable user profiles, Dispatch Runners, password change, and landing-page navigation.',
+  description: 'Tenant management, managing user access (role removal, suspension, deletion), platform settings including the Dispatch Automation switch, editable user profiles, Dispatch Runners, password change, and landing-page navigation.',
 }
 
 export const sections = [
   { title: 'Tenant management', id: 'tenant-management' },
   { title: 'Platform settings', id: 'platform-settings' },
+  { title: 'Manage access', id: 'manage-access' },
   { title: 'User profiles', id: 'user-profiles' },
   { title: 'Landing page navigation', id: 'landing-page-navigation' },
 ]
@@ -35,12 +36,28 @@ Platform configuration is organized into a tabbed settings interface under **Das
 
 **Platform > Directives** (v0.16.0) holds the platform directive catalog: rule texts written once for all projects, with usage and version per rule. See [Directives](/directives#platform-catalog).
 
+## Manage access
+
+Since v0.22.0 (ADR-0177) platform admins find **Manage access...** in the menu of each user on the users page. It replaces "Remove Role..." and separates three actions. The user gets an email about each one, and each one is recorded in the audit log. You cannot apply them to your own account, and only a platform owner can change another owner.
+
+| Action | What happens | Reversible |
+| --- | --- | --- |
+| **Remove platform role** | Community access only. The user is signed out; projects and memberships stay. | yes, assign a role again |
+| **Suspend user** | Sign-in is blocked at once and all sessions end. API keys, runners, provider keys, SIEM tokens and inference tokens are revoked. | yes, but revoked keys stay revoked |
+| **Delete user** | The account and the personal data are removed. Sessions, ADRs, comments and documents stay with their projects as "Deleted user". | **no** |
+
+**Suspending** asks for a reason: security concern, terms of use violated, contract or engagement ended, account inactive, requested, or other. A note to the user is optional, and required for "other". The email contains the reason and the note. **Lift suspension** lets the user sign in again; they have to create new API keys and register their runners again.
+
+**Deleting** asks you to type the user's email address. If the user owns projects or created customers, you first have to transfer them to yourself in the same dialog.
+
+Suspended and deleted users carry a badge in the user list, hold no seat and do not appear in user pickers. On a project's Team page, platform admins can click a member's name to open that user in the user list.
+
 ## User profiles
 
-Users can manage their own account.
+Users can manage their own account. New accounts from an [invitation](/invitations#the-welcome-wizard) set picture, name and sign-in in the welcome wizard.
 
 - **Editable profile** — update personal profile fields
-- **Password change** — available for email-authenticated accounts
+- **Password change:** available for email-authenticated accounts; since v0.22.0 with a show/hide button and a strength bar
 
 <Note>
   Password change applies to email-auth accounts. Accounts authenticated through an external identity provider manage credentials with that provider.

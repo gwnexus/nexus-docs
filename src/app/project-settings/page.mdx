@@ -28,14 +28,16 @@ Since v0.16.0, common standards are no longer written as project directives. A p
 | Answer language | `policy.response_language` | same as above | MUST | Answer the user in *language*; keep code, identifiers, commands and quoted output as they are. |
 | Conventional Commits | `policy.conventional_commits` | `true` / `false` | MUST | Write commit messages as Conventional Commits: type(scope): subject under 72 characters, no emojis. |
 | No em-dashes | `policy.no_em_dashes` | `true` / `false` | MUST | Do not use em-dashes in any output; use commas, colons, semicolons or parentheses instead. |
-| Personal address | `policy.personal_address` | `true` / `false` | SHOULD | Address the user by the nickname (or first name) from the agent file where it adds warmth or clarity. |
+| Personal address | `policy.personal_address` | `true` / `false` | SHOULD | Address the user by the nickname (or first name) from the agent file (in Claude Code projects from the personal rule file) where it adds warmth or clarity. |
 | Shadow level | `policy.shadow` | `off`, `ai`, `nexus` | MUST (`nexus` only) | See [Shadow levels](#shadow-levels). |
 | Workspace shadow | `policy.shadow_workspace` | `true`, `false`, unset | none | No rule; keeps the devbox workspace out of git. See [Workspace shadow](#workspace-shadow). |
 | Dispatch automation | `policy.dispatch_automation` | `off` (unset), `notify` | none | No rule of its own. Selects the Dispatch engine: unset is Indirect, `notify` is Automatic. With project links, `notify` also brings the [automatic directive](/directives#automatic-directive-for-linked-projects). See [Dispatch engines](/dispatch/engines#policy-dispatch-automation). |
 
 `policy.dispatch_automation` (v0.19.0) is usually set on the project's [Dispatch Control](/dispatch/control) page or in the project wizard. The values `attended` and `autonomous` are reserved for later releases. The project pause (Dispatch Control > Settings) is stored separately and keeps this value for the resume.
 
-Since v0.17.0, an unset language key inherits the platform default and `none` renders no rule; see [Language Settings](/languages). Everything else is opt-in. Unset values, `false` and `shadow: off` are not stored.
+Since v0.17.0, an unset language key inherits the platform default and `none` renders no rule; see [Language Settings](/languages). Everything else is opt-in, except **personal address**: since v0.22.0 it is on by default, and projects that switched it off stay off. Agents use your nickname, else your first name; without either it is off for you. Set the nickname in My Settings. Unset values, `false` and `shadow: off` are not stored.
+
+Since v0.22.0 only project admins can change these settings; project editors see them read-only and can still draft rules.
 
 **AI attribution** is not a `policy.*` key: it keeps using the project's Git configuration (Co-Authored-By trailers are off by default). When attribution is off, the project gets the rule "Do not add AI attribution (Co-Authored-By lines, generated-with notes) to commits or pull requests." Claude Code projects also get the matching attribution setting.
 

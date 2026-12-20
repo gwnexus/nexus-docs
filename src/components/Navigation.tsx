@@ -271,6 +271,8 @@ export const navigation: Array<NavGroup> = [
       { title: 'Skills',         href: '/skills' },
       { title: 'Directives',     href: '/directives' },
       { title: 'Project Wizard', href: '/project-wizard' },
+      { title: 'Invitations',    href: '/invitations' },
+      { title: 'Epics & Links',  href: '/work-hierarchy' },
       { title: 'Project Settings', href: '/project-settings' },
       { title: 'Source Control', href: '/source-control' },
       { title: 'Languages',      href: '/languages' },

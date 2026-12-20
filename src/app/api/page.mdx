@@ -8,6 +8,7 @@ export const sections = [
   { title: 'RBAC model', id: 'rbac-model' },
   { title: 'Base URL', id: 'base-url' },
   { title: 'Response changes in 0.21', id: 'response-changes-in-0-21' },
+  { title: 'Response changes in 0.22', id: 'response-changes-in-0-22' },
   { title: 'API reference', id: 'api-reference' },
 ]
 
@@ -74,7 +75,7 @@ https://nexus.gatewarden.eu/api
 
 Preflight responses (session and PAT endpoints) no longer return the `environment` or `env` values of MCP server configs; they list the variable names as `environment_keys`. Plugin preflight also redacts `headers` values (listed as `header_keys`) and the user info and query values of an MCP server `url`.
 
-Since 0.21.0 the plugin preflight fails the Taskmaster AI check for projects whose effective classification blocks external AI ("remove the plugin from the project"), and no longer requires `ANTHROPIC_API_KEY` for it. See [Project Wizard](/project-wizard#steps).
+Since 0.21.0 the plugin preflight fails the Taskmaster AI check for projects whose effective classification blocks external AI ("remove the plugin from the project"), and no longer requires `ANTHROPIC_API_KEY` for it. See [Project Wizard](/project-wizard#advanced-setup-steps).
 
 ## Response changes in 0.21
 
@@ -98,6 +99,22 @@ Tenant scoping in 0.21.3 and 0.21.4:
 - `POST /api/projects/:id/links` needs manage access to the target project as well, otherwise 404.
 - `GET /api/agent-files` returns, for users who are not platform admins, only agent files of their member projects or assigned to them.
 - `POST /api/logos` checks that the caller manages the customer or the project (`project.manage`).
+
+## Response changes in 0.22
+
+| Endpoint or tool | Change |
+| --- | --- |
+| `POST /api/projects` | Saves everything or nothing. A project on the Nexus Gateway needs the reviewed preview: without `preview_revision` the answer is 409 `preview_required` |
+| `PATCH /api/projects/:id` | 409 `stale_edit` when the project changed since it was loaded, 409 `stale_git_config` for the Git settings, 403 `not_project_admin`, 409 `last_project_admin`. `owner_id` answers 422 `owner_transfer_unsupported`, an invalid member list 422 `invalid_members`. A partial `git_config` changes only the fields it names |
+| `PATCH /api/projects/:id/directives` | Changing the project policy needs project admin rights |
+| `PATCH /api/admin/users/:id` | Needs an explicit `platform_role` (`null` removes it), otherwise 400 |
+| `POST /api/admin/users/:id/suspend` | Needs a `reason` when `suspended` is `true` |
+| `af_export` | Carries `start_gate` (`blocked`, `path`, `reason`) for `nexus run` |
+| `task_create`, `task_update` | An unknown `category` answers 422 `invalid_category`; before, it was dropped |
+| `adr_decide` | 409 when the optional `expected_version` is outdated |
+| `ws_push` and blueprint saves | 400 `secret_detected`; `ws_push` with `base_revision` answers 409 `workspace_fork_changed` when the fork changed in the hub |
+
+New routes for links, runs and categories: `/api/projects/:id/tasks/:taskId/links`, `/api/projects/:id/tasks/:taskId/runs` and `/api/task-categories`. See [Epics and Links](/work-hierarchy).
 
 ## API reference
 

@@ -4,7 +4,8 @@ export const metadata = {
 }
 
 export const sections = [
-  { title: 'v0.21.1 - v0.21.6', id: 'v0-21-1-v0-21-6' },
+  { title: 'v0.22.0', id: 'v0-22-0' },
+  { title: 'v0.21.1 - v0.21.7', id: 'v0-21-1-v0-21-7' },
   { title: 'v0.21.0', id: 'v0-21-0' },
   { title: 'v0.20.0', id: 'v0-20-0' },
   { title: 'v0.19.2', id: 'v0-19-2' },
@@ -51,9 +52,52 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 
 ---
 
-## v0.21.1 - v0.21.6
+## v0.22.0
 
-**Patch releases with tighter tenant scoping and role checks.** Released 2026-12-04 to 2026-12-07. Full list: the `[0.21.1]` to `[0.21.6]` sections of the NEXUS-APP `CHANGELOG.md`.
+**Project setup, invitations and safer changes.** Released December 2026. Full list: the `[0.22.0]` section of the NEXUS-APP `CHANGELOG.md`.
+
+### Added
+
+- **Quick Setup** in three steps is the default way to create a project; Full Setup is now Advanced setup. See [Project Wizard](/project-wizard)
+- **Where data goes and who pays:** the same answer on Review & create, the project overview and AI Setup
+- **Invitations** for people without an account, from the wizard, the Team page and the customer page, with a [welcome wizard](/invitations#the-welcome-wizard) (ADR-0174 to ADR-0176)
+- **Epics, release lines and typed links** for tasks and Dispatches, a task category catalog, test plans with runs (ADR-0180, nexus-mcp 0.14.0). See [Epics and Links](/work-hierarchy)
+- **PR review bot** as a project setting (ADR-0181). See [Source Control](/source-control#pr-review-bot)
+- **Project areas** menu on every project page, with a search that also finds settings
+- **Forced classification at create:** a platform admin can set a level below the customer's level already in step 1, with a reason
+
+### Changed
+
+- **Creating a project** saves everything or nothing; sending the form again continues the same project
+- **Editing a project** saves only what changed and stops when someone else changed it meanwhile
+- **Start gate:** a gateway project starts only with a confirmed payer; a failed key binding no longer switches the project to Direct Provider
+- **Manage access** replaces "Remove Role...": role removal, suspension with a reason, and deletion (ADR-0177). See [Manage access](/platform-settings#manage-access)
+- **Personal address** is on by default; projects that switched it off stay off
+- **Archive:** the project lists have an Archived tab. **Duplicate** shows what the copy starts with
+- **Usage & cost** replaces the overview card Tokens & Stats
+- **Customers for members:** people who belong to a customer only as a member see a reduced page with their own projects
+- **Project policy** can be changed only by project admins
+- **New projects** get no devbox workspace unless you pick one; new Claude Code projects start with nexus-core on
+
+### Security
+
+- The **user search** no longer reveals whether an address has an account (ADR-0178). See [User search](/security#user-search-v0-22-0)
+- **Workspaces** refuse values that look like secrets; **signed customer files** download only for platform admins and the customer's creator
+- **Rights, classification and payer** are checked again when a change is saved
+- **Env files Deny** also covers `.env.qa`, `.env.e2e` and dated copies
+
+### Fixed
+
+- `adr_decide` and the review drawer refuse a decision when the ADR was edited since it was read (409)
+- `nexus push` no longer overwrites workspace changes made in the hub after the last pull
+- The project wizard works on phones
+- A private project can be saved again without a customer, and "Inherit from customer" clears the project's own classification
+
+---
+
+## v0.21.1 - v0.21.7
+
+**Patch releases with tighter tenant scoping and role checks.** Released 2026-12-04 to 2026-12-19. Full list: the `[0.21.1]` to `[0.21.7]` sections of the NEXUS-APP `CHANGELOG.md`.
 
 - **v0.21.1:** Claude Code agents may read `.env*` files again by default (ADR-0168). A project can deny it in the Claude Code Experience panel, group "Env files" (`claude_experience.env_read: deny`, or `nexus env set claude.env-read deny`), which writes the read rules for the secret env file names as before; the next `nexus pull` with nexus-cli 0.52.1 or later removes the old rules.
 - **v0.21.2:** the actors `spark-coder` (profile `coding`) and `spark-review` (profile `local-secure`) are created in every tenant with locality `local_only`; `claude-default` gets its updated display name, summary and profile.
@@ -61,6 +105,7 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 - **v0.21.4:** agent files, project links, assignments, project copies, stars and favorites, the member picker and the dashboard counts are scoped to the user's projects.
 - **v0.21.5:** `af_sync` push needs `project_admin` or `project_editor`; `vl_reply` and `vl_ack` need `letters.reply`; Dispatch runner bindings in `attended` or `autonomous` mode need `letters.reply`. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
 - **v0.21.6:** "Degrade to Community User" and "Suspend User" clear the platform role reliably; a request without an explicit `platform_role` is rejected with 400.
+- **v0.21.7:** new accounts get their profile again; accounts created without one since early November now have it.
 
 ---
 
@@ -76,7 +121,7 @@ Full release history for the Nexus platform and its tools. {{ className: 'lead' 
 
 - **Dispatch replies and state changes follow the project role matrix:** `dispatch_reply`, `dispatch_ack`, `dispatch_assign`, `dispatch_forward`, `dispatch_resolve` and `dispatch_close` need `letters.reply` (admin, editor or reviewer) in the sending or the receiving project; viewers keep read access and get 403 (GH #80). `dispatch_sweep` with `acknowledge_non_blocking` needs the same role. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
 - **Activity emails for classified projects** carry no content, only that something changed and a link; the bell stays complete. See [Notifications](/notifications#classified-projects).
-- **Taskmaster AI** is refused by the plugin preflight for projects whose effective classification blocks external AI; `ANTHROPIC_API_KEY` is optional for it. See [Project Wizard](/project-wizard#steps).
+- **Taskmaster AI** is refused by the plugin preflight for projects whose effective classification blocks external AI; `ANTHROPIC_API_KEY` is optional for it. See [Project Wizard](/project-wizard#advanced-setup-steps).
 - **Fail closed:** if the project or customer level cannot be read, OpenAI embeddings and Textract are not used for that call. See [External AI processing](/confidentiality#external-ai-processing).
 - **Customer classification floor** (ADR-0160, ADR-0161): a project cannot be classified below its customer unless the customer allows exceptions; forcing a lower level needs a platform admin and an audited reason; the source of a level (customer, project, forced) is shown next to it. See [Customer classification floor](/confidentiality#customer-classification-floor).
 - **Release database snapshots:** every release that changes the database takes an encrypted snapshot first; a failed snapshot stops the release. See [Release database snapshots](/security#release-database-snapshots-v0-21-0).

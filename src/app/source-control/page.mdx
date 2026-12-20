@@ -1,10 +1,11 @@
 export const metadata = {
   title: 'Source Control and GitHub Accounts',
-  description: 'The Source Control page of a project (repositories, commit identity, signing, AI attribution) and several GitHub accounts separated per project path.',
+  description: 'The Source Control page of a project (repositories, commit identity, signing, AI attribution, PR review bot) and several GitHub accounts separated per project path.',
 }
 
 export const sections = [
   { title: 'Source Control page', id: 'source-control-page' },
+  { title: 'PR review bot', id: 'pr-review-bot' },
   { title: 'Several GitHub accounts', id: 'several-github-accounts' },
   { title: 'Which account applies', id: 'which-account-applies' },
   { title: 'How the CLI applies it', id: 'how-the-cli-applies-it' },
@@ -29,10 +30,42 @@ The project page tile **Source Control** replaces the former Repositories tile. 
 | Git | Commit identity & signing | Project `user.name` / `user.email` and signed commits. |
 | Git | GitHub account | The pinned login for every member, the default repository and your own account in this project. |
 | Git | AI attribution | Whether AI attribution trailers are allowed in commits. |
+| Git | PR review bot | Whether CodeRabbit reviews pull requests, and which ones (0.22.0). |
 
 The Git sections share one draft and save the whole Git configuration with **Save Changes**. Members without the project manage permission see them read-only and can still pick their own account.
 
 The project edit wizard no longer edits Git settings or repositories: it shows a summary with **Edit in Source Control** and lists the repositories read-only. Saving the wizard cannot undo changes made on the Source Control page. Creating a project still shows the full Git panel.
+
+Since v0.22.0 a save is refused when the Git settings changed meanwhile in another tab, the CLI or MCP. Reload and save again.
+
+## PR review bot
+
+Since NEXUS-APP 0.22.0 (ADR-0181) a project says whether CodeRabbit reviews its pull requests. Set it on the Source Control page, in the Git & GitHub panel of [Advanced setup](/project-wizard#advanced-setup-steps), or with the [settings keys](#settings-keys).
+
+| Mode | Which pull requests are reviewed | Value |
+| --- | --- | --- |
+| **Release merges** | From `staging/release-*` into the main branch; the PR tooling adds the label `review` | `release_merges` |
+| **On request** | Only when someone asks the bot on the pull request | `on_request` |
+| **All pull requests** | Every one, unless it carries the label `skip-review` | `all_prs` |
+| **Off** | None; the bot stays installed | `off` |
+
+**Defaults:** a new project with a GitHub repository starts with CodeRabbit on release merges, any other project without a bot. Existing projects keep their behaviour: CodeRabbit on all pull requests where the CodeRabbit triage skill was assigned, otherwise none.
+
+**What you have to do yourself:**
+
+1. Install the CodeRabbit app on the repository.
+2. Add the block that the page shows to `.coderabbit.yaml`. For release merges it is:
+
+   ```yaml
+   reviews:
+     auto_review:
+       enabled: true
+       labels: ["review"]
+   ```
+
+The file in the repository decides what the bot does. With nexus-cli 0.55.0 and `git.pr-review.manage-config` set to `true`, `nexus pull` writes this block for you and leaves the rest of the file as it is.
+
+**What follows the setting:** agents are told which pull requests the bot reviews, `/nexus-pr-draft` sets the matching label, and the skill `/nexus-coderabbit-triage` is switched on or off with the bot. You can no longer switch that skill on the Skills page. If it is missing, Source Control offers **Set up triage**.
 
 ## Several GitHub accounts {{ id: 'several-github-accounts' }}
 
@@ -139,6 +172,9 @@ The project side can also be set with [`nexus env`](/cli#commands):
 | `git.gh.host` | Host of the pinned login. |
 | `git.gh.profile` | `gh` profile of the pinned login. |
 | `git.gh.repo` | Default repository (`owner/name`) for `gh repo set-default`. |
+| `git.pr-review.provider` | `none` or `coderabbit` (0.22.0). |
+| `git.pr-review.mode` | `off`, `on_request`, `release_merges` or `all_prs` (0.22.0). |
+| `git.pr-review.manage-config` | `true` lets `nexus pull` manage the `auto_review` block of `.coderabbit.yaml`; needs a provider and nexus-cli 0.55.0. |
 
 ```bash
 nexus env set git.gh.repo=octo-org/hello-world

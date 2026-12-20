@@ -1,34 +1,86 @@
 export const metadata = {
   title: 'Project Wizard',
-  description: 'Creating and editing a project in the dashboard: Quick Setup and Full Setup, the six steps and their sections, the Dispatch engine choice, mandatory skills and the automatic directive for linked projects.',
+  description: 'Creating and editing a project in the dashboard: Quick Setup in three steps, Advanced setup, what is saved on create, safe edits, the Dispatch engine choice, mandatory skills and the automatic directive for linked projects.',
 }
 
 export const sections = [
-  { title: 'Quick Setup and Full Setup', id: 'quick-setup-and-full-setup' },
-  { title: 'Steps', id: 'steps' },
+  { title: 'Quick Setup and Advanced setup', id: 'quick-setup-and-advanced-setup' },
+  { title: 'Quick Setup steps', id: 'quick-setup-steps' },
+  { title: 'What happens on create', id: 'what-happens-on-create' },
+  { title: 'Advanced setup steps', id: 'advanced-setup-steps' },
   { title: 'Developer tools', id: 'developer-tools' },
   { title: 'Dispatch letters', id: 'dispatch-letters' },
   { title: 'Mandatory skills', id: 'mandatory-skills' },
   { title: 'Automatic directive for linked projects', id: 'automatic-directive-for-linked-projects' },
   { title: 'Editing a project', id: 'editing-a-project' },
+  { title: 'Archive and duplicate', id: 'archive-and-duplicate' },
+  { title: 'Project areas', id: 'project-areas' },
 ]
 
 # Project Wizard
 
 How a project is created and edited in the dashboard. {{ className: 'lead' }}
 
-The wizard was reworked in v0.19.0: six steps instead of seven, a section navigation inside long steps, and the choice of the Dispatch engine.
+Since v0.22.0, Quick Setup in three steps is the default way to create a project.
 
-## Quick Setup and Full Setup
+## Quick Setup and Advanced setup
 
 | Mode | Steps | For |
 | --- | --- | --- |
-| **Quick Setup** | 3: Project basics, Agent setup (agent type, agent ID and Dispatch engine), Review & create | Starting in under a minute. Plugins, skills and MCP servers use the recommended defaults; budget, documents and members can be added later. |
-| **Full Setup** | 6 (below) | Control over budget, documents, plugins and team. |
+| **Quick Setup** (default) | 3, or 4 for a shared project | Starting quickly. Plugins, skills and MCP servers use the recommended defaults. |
+| **Advanced setup** | Up to 6, see [Advanced setup steps](#advanced-setup-steps) | Control over budget, repositories, documents, plugins and the agent sections. |
 
-Every setting can be changed later on the project's edit page, which always uses the full view.
+Advanced setup was called Full Setup before v0.22.0. You can switch at any time; your entries are kept. Every setting can be changed later on the project's edit page, which always uses the full view.
 
-## Steps
+When **Continue** is disabled, the wizard names what is missing below the button. Each item jumps to its field.
+
+## Quick Setup steps
+
+### 1. Project and access
+
+Name, visibility and customer. The step also shows the **effective classification** and where it comes from, because it decides which ways of working you can choose next.
+
+| Visibility | Who can open the project |
+| --- | --- |
+| **Private** | Only you. No customer needed. |
+| **Members only** | The people you assign. |
+| **Team** | All members of the customer's projects can read it. |
+
+A platform admin can force a level below the customer's level here, when the customer allows it and with a reason. See [Customer classification floor](/confidentiality#customer-classification-floor).
+
+### 2. Way of working and payer
+
+One choice sets the agent tool, where the models run and who pays:
+
+| Way of working | Who pays |
+| --- | --- |
+| **OpenCode with the Nexus Gateway** | Your own verified provider key, bound to the project. Not available in production yet, see [AI Gateway](/ai-gateway). |
+| **OpenCode with your own providers** | Your provider accounts, configured in OpenCode on your machine |
+| **Claude Code with your Claude subscription** | Your own Claude subscription; usage counts against your plan. Needs a permission from the platform owner. |
+| **Claude Code with your Claude login** | The Claude account or API key you sign in with on your machine |
+
+A choice that your classification or permissions do not allow stays visible, with the reason and, where possible, a link to resolve it. The info button on each card explains how it works, its pros and cons, and when to choose it.
+
+### Team {{ id: 'team-step' }}
+
+Only for shared projects (Members only or Team). The members of the chosen customer are suggested. You find anyone else by name or complete email address, and people without an account can be [invited](/invitations). Each person gets a project role.
+
+### 3. Review & create
+
+- **Where data goes and who pays:** the effective classification, what may leave Nexus, and the payer. The project overview and AI Setup show the same answer later. If something changes before you click create, you are asked to confirm again.
+- **Workspace:** optional. A devbox blueprint that fits the codebase tags is suggested, never preselected.
+- **Extensions:** new Claude Code projects start with the [nexus-core](/claude-code/plugins#nexus-core) plugin on; you can switch it off here.
+- **After create:** the steps that follow, for example uploading documents or sending invitations.
+
+## What happens on create
+
+**All or nothing:** the project, your admin role, the team, budget, tags, skills, agent and agent files are saved together, or nothing is saved and the form names what failed. If the answer gets lost and you send the form again, the same project continues; no second one is created.
+
+**Follow-up steps** (document uploads, the workspace copy, invitation emails, the gateway key) run after that. They survive a reload, and a failed one can be retried from the project overview or the setup guide.
+
+**Start gate:** a project on the Nexus Gateway starts an agent session only with a confirmed payer. Until then it shows "Setup incomplete", with **Retry binding** or **Change execution path**. nexus-cli 0.55.0 enforces this in `nexus run` and `nexus actors run`.
+
+## Advanced setup steps
 
 **Back** and **Continue** sit directly below the step bubbles, so every step can be controlled without scrolling; the confirm step has a second submit button at the end. Long steps have a section navigation with an icon, a state and a short "what is this for" line per section.
 
@@ -36,14 +88,14 @@ Every setting can be changed later on the project's edit page, which always uses
 | --- | --- | --- |
 | 1 | **Basics** | Project, Description, Languages, Repos & contacts, Security |
 | 2 | **Scope** | Schedule, Budget, Offer & SOW, Documents, PDF export (status, schedule and budget plus start documents; Timeline and Documents were separate steps before v0.19.0) |
-| 3 | **Agent Setup** | Agent type, Agent ID & skills or Actors, AI tool, Models, Config files, Git, Workspace |
+| 3 | **Agent Setup** | Single agent or actors, Agent ID & skills or Actors, Agent tool, Models, Config files, Git, Workspace |
 | 4 | **Plugins** | Essentials, Cost control, Add-ons, Developer tools (0.20.0), Codebase (the legacy Local models section was removed in 0.21.0; local models run through the gateway) |
-| 5 | **Members** | Team members and project roles |
+| 5 | **Members** | Team members and project roles (shared projects only) |
 | 6 | **Confirm** | Summary of all settings, with jumps to each block |
 
 Notes on the Agent Setup step:
 
-- **Agent type** is Classic (one agent with manual configuration) or actor-based (a virtual team, see [Actors](/actors#classic-vs-actor-based-mode)). It also holds the Dispatch engine.
+- **Single agent or actors:** one agent with manual configuration (formerly Classic), or a virtual team, see [Actors](/actors#classic-vs-actor-based-mode). It also holds the Dispatch engine.
 - **Agent ID** and display name sit side by side. The agent ID is required; it is pre-filled from the slug and has a **Generate** button.
 - **Models** shows the model execution (Provider, Gateway, Claude Max).
 - **OpenCode modes** (0.21.0): the plan, act and review slots are labelled OpenCode modes and are hidden for Claude Code projects unless old slots are still set; the starred primary actor is the main-session choice. See [Management](/actors/management#assigning-actors-to-projects).
@@ -66,14 +118,14 @@ Since 0.20.0 the Plugins step has a **Developer tools** section for third-party 
 
 ## Dispatch letters
 
-The Agent Setup step (also in Quick Setup) has a **Dispatch letters** switch: how Dispatches from linked projects reach the project's agents.
+The Agent Setup step of Advanced setup has a **Dispatch letters** switch: how Dispatches from linked projects reach the project's agents.
 
 | Choice | Effect |
 | --- | --- |
 | **Automatic** (default) | The [Dispatch manager](/dispatch/manager) announces new Dispatches in running sessions. Saved as `policy.dispatch_automation` = `notify`. |
 | **Indirect** | Dispatches wait until an agent sweeps them or someone replies in the dashboard. |
 
-The choice shows in the confirm step and can be changed later on the [Dispatch Control](/dispatch/control#choosing-the-engine) page. See [Dispatch engines](/dispatch/engines).
+The choice can be changed later on the [Dispatch Control](/dispatch/control#choosing-the-engine) page. See [Dispatch engines](/dispatch/engines).
 
 ## Mandatory skills
 
@@ -96,4 +148,19 @@ The wizard does not write it as a project rule: it follows the engine and the li
 
 ## Editing a project
 
-Editing uses the same steps. The "Editing projects" box explains the step navigation and what is fixed after creation. Since v0.18.0 Git settings and repositories are edited on the [Source Control](/source-control) page, not in the wizard.
+Editing uses the steps of Advanced setup. The "Editing projects" box explains the step navigation and what is fixed after creation.
+
+Since v0.22.0 the editor **saves only what you changed**. If someone else, the CLI or Improvements changed the same project meanwhile, the save stops and asks you to reload; nothing is overwritten. Members are managed on the project's **Team** page, not in the editor. Document uploads and deletions in the editor apply right away.
+
+Since v0.18.0 Git settings and repositories are edited on the [Source Control](/source-control) page, not in the wizard.
+
+## Archive and duplicate
+
+- **Archive** takes a project out of the lists. The project lists have an **Archived** tab; **All** shows every project except archived ones. **Unarchive** returns the project as Active. Project admins can do both.
+- **Duplicate** shows what the copy starts with: Direct Provider without a gateway key, you as the only member, its classification, and which parts are carried over. You need the right to create projects and to manage the source. A forced exception of the source's classification is not copied.
+
+## Project areas
+
+Every project page has a **Project areas** menu that reaches all areas in five groups: Work, Agent & AI, Workspace & Git, Usage & cost, Settings & team. Its search also finds settings inside pages by common words, such as "Playwright", "git email" or "language".
+
+The overview card **Usage & cost** (formerly Tokens & Stats) links every figure to the Usage & cost page. Retired pages redirect: Devbox to Workspace, Planning to Tasks, Letters to Dispatches.

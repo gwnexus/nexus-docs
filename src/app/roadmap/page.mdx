@@ -38,9 +38,9 @@ The self-hosted distribution is **not available for customer deployment yet**. I
 
 ---
 
-### v0.22.0: multi-tenant and cost control, planned
+### v0.23.0: multi-tenant and cost control, planned
 
-Moved from v0.21.0.
+Moved from v0.22.0.
 
 - Multi-tenant support: tenant resolution via middleware and row-level security session variables
 - Organization-scoped URL routing: `/o/[orgSlug]/` prefix for all authenticated routes (ADR-0081)
@@ -49,6 +49,7 @@ Moved from v0.21.0.
 - Your own AI hardware, next steps: an approval path for local deployments and node health in the gateway routing policy
 - Cost Control: sharper per-project and per-session cost attribution, refined budget enforcement, clearer reconciliation against provider billing
 - Stripe billing with metered usage tracking and invoice generation
+- AI Gateway budgets: an amount is reserved per request
 
 ---
 
@@ -62,6 +63,19 @@ Planned for a later update, not yet available to users. Availability will be ann
 ---
 
 ## Released
+
+### v0.22.0 (December 2026)
+
+**Project setup, invitations and safer changes**
+
+- [Quick Setup](/project-wizard) in three steps, creates that save everything or nothing, and one answer to where data goes and who pays
+- Start gate: a project on the Nexus Gateway starts an agent session only with a confirmed payer (nexus-cli 0.55.0)
+- [Invitations](/invitations) for people without an account, from projects and customers, with a welcome wizard
+- Safe edits: only changed fields are saved, and concurrent saves are detected
+- [Manage access](/platform-settings#manage-access): role removal, suspension with a reason and deletion as separate actions
+- [Epics, release lines and typed links](/work-hierarchy) for tasks and Dispatches, with test runs; a [PR review bot](/source-control#pr-review-bot) as a project setting
+- [Env Setup](/env-setup): the recommended way to keep env secrets encrypted in the repository
+- See the [v0.22.0 release notes](/changelog#v0-22-0)
 
 ### v0.21.0 (November 2026)
 
@@ -77,7 +91,7 @@ Planned for a later update, not yet available to users. Availability will be ann
 - [Date and time display](/languages#date-and-time-display) per user and as a platform default
 - Security: [Dispatch replies and state changes follow the project role matrix](/mcp-server#permissions-on-write-tools); Taskmaster AI is refused for classified projects
 - The AI Gateway itself stays unavailable to users until provider-key verification and release checks are done
-- Patch releases v0.21.1 to v0.21.6 (December 2026) tighten tenant scoping and role checks; see [v0.21.1 - v0.21.6](/changelog#v0-21-1-v0-21-6)
+- Patch releases v0.21.1 to v0.21.7 (December 2026) tighten tenant scoping and role checks; see [v0.21.1 - v0.21.7](/changelog#v0-21-1-v0-21-7)
 - See the [v0.21.0 release notes](/changelog#v0-21-0)
 
 ### v0.20.0 (November 2026)

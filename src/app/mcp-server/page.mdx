@@ -1,7 +1,7 @@
 export const metadata = {
   title: 'nexus-mcp — MCP Server',
   description:
-    'The nexus-mcp server is the specification layer between your AI agents and the Nexus knowledge platform. 62 tools for knowledge access, coordination, and governance.',
+    'The nexus-mcp server is the specification layer between your AI agents and the Nexus knowledge platform. 72 tools for knowledge access, coordination, and governance.',
 }
 
 export const sections = [
@@ -13,6 +13,7 @@ export const sections = [
   { title: 'Configuration', id: 'configuration' },
   { title: 'Schema version envelope', id: 'schema-version-envelope' },
   { title: 'Skill lifecycle', id: 'skill-lifecycle' },
+  { title: 'Changes in v0.14.0 and v0.15.0', id: 'changes-in-v0-14-0-and-v0-15-0' },
   { title: 'Changes in v0.10.17', id: 'changes-in-v0-10-17' },
   { title: 'Changes in v0.10.14 to v0.10.16', id: 'changes-in-v0-10-14-to-v0-10-16' },
   { title: 'Auto-ingested scan reports', id: 'auto-ingested-scan-reports' },
@@ -23,7 +24,7 @@ export const sections = [
 
 The MCP server that connects your AI agents to the Nexus platform. {{ className: 'lead' }}
 
-`nexus-mcp` exposes **62 structured tools** across four layers — knowledge access, coordination, governance, and reviews. It communicates exclusively with the Nexus HTTP API and holds no direct database credentials. Installed automatically when you run `nexus init`.
+`nexus-mcp` exposes **72 structured tools** across four layers: knowledge access, coordination, governance, and reviews. It communicates exclusively with the Nexus HTTP API and holds no direct database credentials. Installed automatically when you run `nexus init`.
 
 <div className="not-prose mt-6 mb-16 flex gap-3">
   <Button href="/mcp-tools" arrow="right">
@@ -50,7 +51,7 @@ Or install globally:
 npm install -g @gwdn/nexus-mcp
 ```
 
-Published on npm as [`@gwdn/nexus-mcp`](https://www.npmjs.com/package/@gwdn/nexus-mcp). Current version: **v0.10.3**.
+Published on npm as [`@gwdn/nexus-mcp`](https://www.npmjs.com/package/@gwdn/nexus-mcp). Current version: **v0.15.0**.
 
 ## Architecture
 
@@ -75,7 +76,7 @@ Identity is resolved once at startup via `GET /api/mcp/identity` using the `NEXU
 
 ## Tool layers
 
-The server organizes its 62 tools into four layers:
+The server organizes its 72 tools into four layers:
 
 ### Layer 1 — Knowledge Access (6 tools)
 
@@ -88,13 +89,13 @@ The server organizes its 62 tools into four layers:
 | `project_list` | List accessible projects |
 | `project_update` | Patch project readme and/or description |
 
-### Layer 2 — Coordination (48 tools)
+### Layer 2: Coordination (58 tools)
 
 | Group | Tools |
 | --- | --- |
 | **Sessions** | `session_create`, `session_close`, `session_list`, `session_append` |
-| **Tasks** | `task_create`, `task_update`, `task_delete`, `task_list`, `task_note` |
-| **Dispatch** | `dispatch_create`, `dispatch_reply`, `dispatch_inbox`, `dispatch_outbox`, `dispatch_ack`, `dispatch_assign`, `dispatch_forward`, `dispatch_resolve`, `dispatch_close`, `dispatch_sweep`, `dispatch_get`, `dispatch_related` |
+| **Tasks** | `task_create`, `task_update`, `task_delete`, `task_list`, `task_note`, `task_get`, `task_link`, `task_unlink`, `task_run_record`, `task_categories` |
+| **Dispatch** | `dispatch_create`, `dispatch_reply`, `dispatch_inbox`, `dispatch_outbox`, `dispatch_ack`, `dispatch_assign`, `dispatch_forward`, `dispatch_resolve`, `dispatch_close`, `dispatch_sweep`, `dispatch_get`, `dispatch_related`, `dispatch_events`, `dispatch_counts`, `dispatch_move`, `dispatch_link`, `dispatch_unlink` |
 | **Dispatch (legacy)** | `vl_create`, `vl_reply`, `vl_inbox`, `vl_outbox`, `vl_ack` |
 | **Documents** | `doc_ingest`, `doc_list`, `doc_classify`, `doc_update`, `doc_delete` |
 | **Skills** | `sk_list`, `sk_get`, `sk_create`, `sk_update`, `sk_activate`, `sk_assign`, `sk_unassign`, `sk_export` |
@@ -147,6 +148,8 @@ Since NEXUS-APP 0.19.1, extended in 0.20.0, 0.21.0 and 0.21.5, the backend appli
 | `dispatch_sweep` with `acknowledge_non_blocking` (0.21.0) | same as `dispatch_ack`; without it any member can sweep |
 | `vl_reply`, `vl_ack` (0.21.5) | `letters.reply` in the recipient or the sender project, like `dispatch_reply`; `vl_reply` rejects an unknown `new_status` or a malformed `assignee` with 400 |
 | `af_sync` with `direction: push` (0.21.5) | `project_admin` or `project_editor`, like `af_update`; pulls and `af_sync_check` stay open to readers and no longer change the shared sync state |
+| `dispatch_move` (0.22.0) | `letters.create` in the requesting project |
+| `dispatch_link`, `dispatch_unlink` (0.22.0) | `letters.reply`, like `dispatch_reply` |
 | `runner_register` with a binding in `attended` or `autonomous` mode (0.21.5) | `letters.reply` in that project; `notify` and `off` bindings stay open to viewers |
 
 Since NEXUS-APP 0.21.0 **viewers** also get 403 on Dispatch replies and state changes; they keep read access (GH #80). Runner tokens keep their own scopes.
@@ -245,6 +248,15 @@ Skills are managed centrally in the Nexus platform and delivered to agents at ru
 
 See [Skills](/skills) for descriptions, run-only-on-request skills and permissions.
 
+## Changes in v0.14.0 and v0.15.0
+
+Both need NEXUS-APP 0.22.0 for the parts below.
+
+- **v0.14.0, work hierarchy:** epics, release lines, typed links, task categories and test runs for tasks and Dispatches, with eight new tools. See [Epics and Links](/work-hierarchy#mcp-tools).
+- **v0.14.0, `category`:** any slug from `task_categories`; an unknown one answers 422 `invalid_category`.
+- **v0.15.0, `adr_decide`:** optional `expected_version`. Send the `version` you read with `kb_get`; if the ADR was edited since, the call answers 409 instead of deciding on text you have not seen.
+- **v0.15.0, `kb_get`:** the entity type `file` returns an uploaded project document with its extracted text (needs NEXUS-APP 0.21.0).
+
 ## Changes in v0.10.17
 
 - `session_create` and `session_list` accept an optional `release_line` (format `X.Y.Z`, for example `0.17.0`). `session_create` passes it through; without it, NEXUS-APP 0.17.0 derives it from a `staging/release-X.Y.Z` title. `session_list` filters open sessions by exact match. Both responses include `release_line`. Older hubs ignore the parameter. See [Sessions](/sessions#release-lines).
@@ -314,6 +326,6 @@ find ~/.npm/_npx -path "*/node_modules/@gwdn/nexus-mcp" -type d \
 
 <div className="not-prose mt-8">
   <Button href="/mcp-tools" variant="text" arrow="right">
-    <>Browse all 62 tools</>
+    <>Browse all tools</>
   </Button>
 </div>

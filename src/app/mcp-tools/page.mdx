@@ -46,7 +46,9 @@ Since nexus-mcp v0.10.17 (NEXUS-APP 0.17.0). See [Sessions](/sessions#release-li
 
 | Tool | Field |
 | --- | --- |
-| `task_create`, `task_update` | optional `category` (`coderabbit_fix`), since v0.10.15 |
+| `task_create`, `task_update` | optional `category`, since v0.10.15; any slug from `task_categories` since v0.14.0 |
+| `task_create`, `task_update`, `dispatch_create` | `kind`, `parent_id`, `release_line`, since v0.14.0; see [Epics and Links](/work-hierarchy#mcp-tools) |
+| `adr_decide` | optional `expected_version`, since v0.15.0 |
 | `doc_classify` | classification `coderabbit_review`, since v0.10.15 |
 
 ## Workspace sync actions

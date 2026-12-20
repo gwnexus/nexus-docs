@@ -1,0 +1,117 @@
+export const metadata = {
+  title: 'Epics and Links',
+  description: 'Group tasks and Dispatches under epics with a release line, connect them with typed links, use task categories, and record test runs.',
+}
+
+export const sections = [
+  { title: 'Epics', id: 'epics' },
+  { title: 'Release lines', id: 'release-lines' },
+  { title: 'Typed links', id: 'typed-links' },
+  { title: 'Task categories', id: 'task-categories' },
+  { title: 'Test plans and runs', id: 'test-plans-and-runs' },
+  { title: 'In the dashboard', id: 'in-the-dashboard' },
+  { title: 'MCP tools', id: 'mcp-tools' },
+  { title: 'Errors', id: 'errors' },
+]
+
+# Epics and Links
+
+One structure for tasks and Dispatches: epics group related items, links connect them, and test cases record their runs. {{ className: 'lead' }}
+
+Since NEXUS-APP 0.22.0 (ADR-0180); the MCP tools need **nexus-mcp 0.14.0 or later**. Everything here is optional: existing tasks, Dispatches and calls work as before.
+
+## Epics
+
+An epic is a task or Dispatch of kind `epic` that groups items of kind `item`.
+
+| Rule | Tasks | Dispatches |
+| --- | --- | --- |
+| **Depth** | One level: an epic has no parent | Same |
+| **Scope** | Epic and items are in the same project | Same requesting project; the items may go to different target projects |
+| **Moving an item** | `parent_id` on the task, `null` takes it out | `dispatch_move`, only from the requesting side |
+
+**Progress** is calculated from the items, you never set it by hand. For Dispatches it covers the items you can read.
+
+**Closing an epic** needs all its items to be closed. For a task epic you can settle the open tasks in the same step:
+
+- `cancel`: cancels the open tasks together with the epic;
+- `detach`: takes them out of the epic, they stay open.
+
+## Release lines
+
+An epic, or an item without an epic, can carry a `release_line` in the form `X.Y.Z`. Items inherit the line of their epic. This is the same notation that [sessions](/sessions#release-lines) use.
+
+## Typed links
+
+A link connects any two tasks or Dispatches, also across projects:
+
+| Relation | Use it for |
+| --- | --- |
+| `related` | Same topic, no dependency |
+| `blocks` | The other item has to wait for this one |
+| `duplicates` | The same work twice |
+| `implements` | This item does what the other one asks for, for example a task for a Dispatch |
+
+You see a link only when you can read both ends. Prefer `implements` over copying a Dispatch id into a task description.
+
+## Task categories
+
+Categories come from one catalog: `feature`, `bug`, `improvement`, `chore`, `docs`, `security`, `review_finding`, `coderabbit_fix`, `coderabbit_refactor`, `test` and `release`. `task_categories` returns the active ones with a hint for agents.
+
+An unknown category is now refused with 422 `invalid_category`. Before 0.22.0 it was silently dropped.
+
+## Test plans and runs
+
+A test plan is a task epic with test cases: tasks with the category `test`.
+
+- **Runs:** each execution is recorded with a result (`pass`, `fail`, `blocked` or `skipped`), the environment (`local`, `staging` or `production`), the tested versions, evidence and notes. Runs can only be added, never changed.
+- **Overview:** the epic lists its cases with the latest run and the pass rate.
+- **Closing a case** without a passing latest run works, but returns the warning `test_run_missing` or `test_run_failed`.
+
+The skill `/nexus-test-plan` creates such a plan with an agent.
+
+## In the dashboard
+
+- **Task list and Dispatch inbox** show epics as a tree with their progress. An item whose epic is not in the list carries the epic's title as a chip. Filters narrow the task list to epics or to tasks without an epic.
+- **Task detail** shows the epic, its tasks, the test overview, the runs and the links.
+- **Dispatch detail** shows the epic and its Dispatches.
+
+With nexus-cli 0.55.0, `nexus dispatch status` and the dispatches pane group Dispatches under their epic as well; `--only epics` and `--only no-epic` filter the list.
+
+## MCP tools
+
+| Tool | New in nexus-mcp 0.14.0 |
+| --- | --- |
+| `task_create`, `task_update`, `dispatch_create` | `kind`, `parent_id`, `release_line`; `task_update` also takes `children` (`cancel` or `detach`) |
+| `task_list` | Filters `kind`, `parent_id`, `category`, `root_only` |
+| `task_get` | One task with its epic, items, progress, test overview, latest run and links |
+| `task_link`, `task_unlink` | Links of a task |
+| `task_run_record` | Adds a run to a test case |
+| `task_categories` | The active categories |
+| `dispatch_get` | Also returns `parent`, `children`, `rollup` and `links` |
+| `dispatch_inbox`, `dispatch_outbox` | Filters `kind`, `parent_id`, `root_only` |
+| `dispatch_move` | Moves a Dispatch under an epic, or out of it |
+| `dispatch_link`, `dispatch_unlink` | Links of a Dispatch |
+
+```json
+{
+  "tool": "task_create",
+  "title": "Document the export format",
+  "category": "docs",
+  "parent_id": "<epic task id>"
+}
+```
+
+`dispatch_move` needs the right to create Dispatches in the requesting project, `dispatch_link` and `dispatch_unlink` the right to reply. Runner tokens cannot use these three. See [Permissions on write tools](/mcp-server#permissions-on-write-tools).
+
+## Errors
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `parent_not_epic` | 422 | The parent is not an epic, or an epic with items would become an item |
+| `depth_exceeded` | 422 | An epic got a parent |
+| `parent_scope` | 422 | The parent belongs to another project |
+| `invalid_category` | 422 | The category is unknown or inactive |
+| `not_a_test_case` | 422 | A run was sent to a task that is not a test case |
+| `epic_has_open_children` | 409 | The epic still has open items |
+| `parent_terminal` | 409 | The epic or the item is already closed |

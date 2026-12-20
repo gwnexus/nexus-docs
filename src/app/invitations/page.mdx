@@ -1,0 +1,81 @@
+export const metadata = {
+  title: 'Invitations',
+  description: 'Invite people without a Nexus account to a project or customer by email: who may invite, the 14-day link, the first login, the welcome wizard, limits and troubleshooting.',
+}
+
+export const sections = [
+  { title: 'Sending an invitation', id: 'sending-an-invitation' },
+  { title: 'Accepting an invitation', id: 'accepting-an-invitation' },
+  { title: 'The welcome wizard', id: 'the-welcome-wizard' },
+  { title: 'Managing open invitations', id: 'managing-open-invitations' },
+  { title: 'Limits', id: 'limits' },
+  { title: 'Troubleshooting', id: 'troubleshooting' },
+]
+
+# Invitations
+
+Bring people without a Nexus account into a project or customer with one email. {{ className: 'lead' }}
+
+Since NEXUS-APP 0.22.0 (ADR-0174 to ADR-0176). Before, a person had to sign up and get a platform role before you could add them.
+
+## Sending an invitation
+
+| Where | Who may invite | What the person joins |
+| --- | --- | --- |
+| [Project wizard](/project-wizard#team-step), Team step | The creator of a shared project | The project with the chosen role, and its customer |
+| Project > **Team** | Project admins and platform admins | The project with the chosen role, and its customer |
+| Customer page | Platform admins | The customer as member, lead or developer |
+
+1. Open **Invite someone new**.
+2. Enter the email address and the name, and choose a role.
+3. Send the invitation. The link in the email is valid for **14 days**.
+
+**The address already has an account:** you are offered to add the person directly instead. No invitation is needed.
+
+**Private projects** have no other members, so nobody can be invited to them.
+
+Invitations from the wizard are sent after the project is created. If one mail fails, the project is still created, and the [setup steps](/project-wizard#what-happens-on-create) offer a retry.
+
+## Accepting an invitation
+
+The invitation page shows who invites you, to what, with which role, and until when. What happens next depends on your account:
+
+| Situation | What you do |
+| --- | --- |
+| No Nexus account yet | Click the button to continue. Nexus creates the account with a confirmed email address, signs you in and accepts the invitation. The [welcome wizard](#the-welcome-wizard) follows. |
+| You have an account and are signed out | Choose **Continue with** your address, sign in and accept. |
+| You are signed in with the invited address | Accept. |
+| The browser is signed in to another account | The page says so. Choose **Sign out and continue**; the other account stays unchanged. |
+
+Opening the link alone accepts nothing. A mail scanner that follows links therefore cannot use up the invitation.
+
+## The welcome wizard
+
+New accounts go through three short steps at `/welcome`:
+
+1. **Choose a picture:** pick one or upload your own (PNG, JPEG or WebP, at most 2 MB).
+2. **Your name:** the full name others see, and an optional short name.
+3. **How you sign in:** set a password (at least 8 characters) or connect GitHub.
+
+The dashboard opens after the last step. Until then it leads back to the wizard, so no account stays without a way to sign in again.
+
+## Managing open invitations
+
+The same panel lists the open invitations with their expiry date. **Revoke** makes the link invalid at once. After an invitation has expired, send a new one to the same address.
+
+Open invitations count against the seat limit of the license.
+
+## Limits
+
+- Users who are not platform admins can send **20 invitations in 24 hours** and have **50 open** at a time.
+- Checking whether an address has an account is limited as well, see [User search](/security#user-search-v0-22-0).
+- The rights of the inviter are checked again when the person accepts. If the project has become private, has moved to another customer or no longer exists, the invitation is refused with a message.
+
+## Troubleshooting
+
+| Message | Meaning |
+| --- | --- |
+| Invitation not found | The link is incomplete. Copy the whole link from the email. |
+| Invitation no longer valid | It expired, was revoked or was already accepted. Ask for a new one if you have no access. |
+| Finish joining | You accepted, but the access was not completed. Click **Finish joining**. |
+| No access | You accepted, but were removed since, or your account has no access to Nexus. Ask the project or platform admin. |
