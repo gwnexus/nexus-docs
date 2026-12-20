@@ -275,6 +275,7 @@ export const navigation: Array<NavGroup> = [
       { title: 'Source Control', href: '/source-control' },
       { title: 'Languages',      href: '/languages' },
       { title: 'Workspaces',     href: '/workspaces' },
+      { title: 'Env Setup',      href: '/env-setup' },
       { title: 'Actors',         href: '/actors' },
     ],
   },

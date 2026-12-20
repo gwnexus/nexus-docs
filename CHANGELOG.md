@@ -6,6 +6,7 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 
 ## Unreleased (with the NEXUS-APP 0.22.0 docs)
 
+- New page `env-setup` (ADR-0185, ADR-0187): encrypted env files with SOPS, age and a YubiKey; first setup, everyday tasks, recipients, key loss and recovery, migration, check findings, agents and safety; navigation entry and a link from `cli`
 - `cli`: env file layers; `.env.nexus.local` holds the nexus layer only (no "project secrets" wording), rules for `ANTHROPIC_*` per project type, variables never injected from env files, incubator section
 
 ## 2026-12-17

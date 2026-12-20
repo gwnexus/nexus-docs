@@ -305,7 +305,7 @@ config in `.env.nexus.local`, and never put application secrets in
 `.env.nexus.local`. The files serve different purposes and have different
 owners.
 
-### Env file layers
+### Env file layers {{ id: 'env-file-layers' }}
 
 `nexus run` injects `.nexus/env` and `.env.nexus.local` into every agent
 process, so every agent and every tool it starts sees them. Only untracked
@@ -335,6 +335,8 @@ Nexus project belongs to exactly one layer, and the layer decides its file:
 **Never injected from an env file:** the Nexus connection (`NEXUS_API_URL`, `NEXUS_TRUSTED_API_URLS`, `NEXUS_PRIVATE_TOKEN`, `NEXUS_TOKEN`, `NEXUS_GATEWAY_URL`; `nexus run` passes the values it resolved itself) and everything that controls code loading, proxies or certificate trust (for example `NODE_OPTIONS`, `PYTHONPATH`, `HTTPS_PROXY`, `SSL_CERT_FILE`, and every `LD_*`, `DYLD_*` and `GIT_*` variable). Such entries take effect only where the file is loaded into the shell, for example by the devbox init hook.
 
 **Incubator.** A variable that has no home yet may sit at the end of `.env.nexus.local` with one comment line giving the date and purpose (`# 2026-12-17 incubator: <purpose>`), until it moves to its layer within the release line.
+
+To keep the values encrypted in the repository instead of in plaintext files, see [Env Setup](/env-setup).
 
 Keep every env file that holds a secret at mode 600, and let `.gitignore` ignore `.env*` with exceptions only for templates such as `.env.example`.
 

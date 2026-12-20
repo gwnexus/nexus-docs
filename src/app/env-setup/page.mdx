@@ -1,0 +1,367 @@
+export const metadata = {
+  title: 'Env Setup',
+  description: 'Keep environment settings encrypted in the repository with SOPS, age and a YubiKey: first setup, editing values, adding keys, recipients, key loss, migration from plaintext .env files, and how agents are kept away from secrets.',
+}
+
+export const sections = [
+  { title: 'How it works', id: 'how-it-works' },
+  { title: 'Tools', id: 'tools' },
+  { title: 'First setup on a machine', id: 'first-setup-on-a-machine' },
+  { title: 'Everyday tasks', id: 'everyday-tasks' },
+  { title: 'Recipients', id: 'recipients' },
+  { title: 'YubiKey lifecycle', id: 'yubikey-lifecycle' },
+  { title: 'Migrating from plaintext files', id: 'migrating-from-plaintext-files' },
+  { title: 'Checks and findings', id: 'checks-and-findings' },
+  { title: 'Agents and safety', id: 'agents-and-safety' },
+  { title: 'Command reference', id: 'command-reference' },
+  { title: 'Planned', id: 'planned' },
+]
+
+# Env Setup
+
+Keep environment settings (key/value pairs) encrypted in the repository, and decrypt them only with a hardware key in your hand. {{ className: 'lead' }}
+
+This is the recommended way for Nexus projects to store env secrets (ADR-0185, ADR-0187). The NEXUS-APP repository uses it since the 0.22.0 release line.
+
+<Note>
+  The `make` targets on this page come from the NEXUS-APP repository. They are thin wrappers around `sops` and are not installed by `nexus pull`. In another project, add equivalent scripts or use the plain commands in the [command reference](#command-reference).
+</Note>
+
+## How it works
+
+Every value lives in one SOPS-encrypted file per environment under `secrets/`, committed to git. Compared with untracked `.env.*` files this gives you:
+
+- **One source:** no copies that drift apart between machines.
+- **History and review:** a pull request shows which keys changed, without showing a value.
+- **No plaintext sources:** a lost laptop or a stray backup does not hold every secret of the project.
+
+**What stays readable:** the key names. **What is encrypted:** every value, also the non-secret ones, so a key wrongly marked as non-secret is still protected. Comments are encrypted too. An empty value stays visibly empty.
+
+```text
+EXAMPLE_API_KEY=ENC[AES256_GCM,data:...,iv:...,tag:...,type:str]
+```
+
+### Sources and generated files
+
+| What | Where | In git |
+| --- | --- | --- |
+| Values per environment | `secrets/shared.enc.env`, `secrets/staging.enc.env`, `secrets/qa.enc.env`, `secrets/production.enc.env` | yes, encrypted |
+| Nexus CLI and agent values | `secrets/nexus.enc.env` | yes, encrypted |
+| The list of keys (catalog) | `config/env/schema.yaml` | yes |
+| Non-secret values equal everywhere | `config/env/common.env` | yes |
+| Who can decrypt (public keys only) | `config/env/sops-recipients.yaml`, rendered into `.sops.yaml` | yes |
+| Local app env | `.env.local` | no, generated |
+| Nexus CLI env | `.env.nexus.local` | no, generated |
+| YubiKey identity stub | `~/.config/sops/age/keys.txt` | no |
+| Offline backup key | an offline medium, outside your machine | no |
+
+`.env.local` and `.env.nexus.local` are the only plaintext files. Never edit them by hand: change the source and generate them again. Which variable belongs to which layer is described under [Env file layers](/cli#env-file-layers).
+
+### The catalog
+
+`config/env/schema.yaml` is the single list of keys. It holds no values. Each entry names the layer, whether the key is secret, the environments that need it, and where the deployed copy lives:
+
+```yaml
+keys:
+  EXAMPLE_API_KEY: {layer: app, secret: true, envs: [staging, qa, production], distinct: true, deploy: netlify-site}
+```
+
+`distinct: true` means that the environments must not share the value. The templates `.env.example` and `.env.shared.example` are generated from the catalog.
+
+## Tools
+
+| Tool | Role |
+| --- | --- |
+| [SOPS](https://getsops.io) | Encrypts each value in a dotenv file and keeps the key names readable |
+| [age](https://age-encryption.org) | The encryption behind it: public recipients, private identities |
+| [age-plugin-yubikey](https://github.com/str4d/age-plugin-yubikey) | Lets age use a key that lives on a YubiKey |
+
+Install all three through devbox, so everyone has the same versions:
+
+```bash
+devbox add sops@3.13.3 age@1.3.1 age-plugin-yubikey@0.6.0
+```
+
+In a repository whose `devbox.json` already lists them, `devbox shell` is enough. On Linux the YubiKey also needs a running smart card service (`pcscd`).
+
+**How the YubiKey is used:**
+
+- **Slot:** the private key is created in a PIV slot and never leaves the YubiKey. By default the plugin takes the first usable slot.
+- **PIN policy** `once`: the PIN is asked once per session with the key.
+- **Touch policy** `cached`: you touch the key to confirm; the touch counts for 15 seconds. The plugin default is `always`, which asks for every single file.
+- **Identity stub:** `~/.config/sops/age/keys.txt` holds a line `AGE-PLUGIN-YUBIKEY-1...`. It is not a secret key, it only tells the plugin which YubiKey and slot to use.
+- **Recipient:** the public key, written as `age1tag...`. With age 1.3 the default is a hybrid post-quantum recipient of about 2000 characters. That length is normal; copy the whole line.
+
+<Note>
+  **macOS:** SOPS looks for keys in `~/Library/Application Support/sops/age/keys.txt`, not in `~/.config`. The `make` targets set the path themselves when it is unset. For direct `sops` calls, add this to `~/.zshrc`: `export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"`
+</Note>
+
+## First setup on a machine
+
+You need the repository, devbox and a YubiKey. Run everything in a terminal of your own, inside `devbox shell`: the PIN prompt needs one.
+
+**1. Enter the devbox and switch on the repository hooks.**
+
+```bash
+devbox shell
+git config core.hooksPath .githooks
+```
+
+**2. Create an identity, only if your YubiKey has none yet.** Check with `age-plugin-yubikey --list`. If the list is empty, follow [Create an identity](#create-an-identity) first.
+
+**3. Write the identity stub.**
+
+```bash
+mkdir -p ~/.config/sops/age
+age-plugin-yubikey --identity >> ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
+```
+
+**4. Make sure you are a recipient.** `make env-recipients` lists who can decrypt each file and needs no key. If your YubiKey is new to the project, someone who can already decrypt has to [add it](#add-a-second-or-replacement-key).
+
+**5. Test.** Enter the PIN, then touch the key when it blinks:
+
+```bash
+make env-check
+```
+
+The output must not contain `not-decrypted`.
+
+**6. Generate the local files.**
+
+```bash
+make env-stage    # writes .env.local
+make nexus-env    # writes .env.nexus.local
+```
+
+## Everyday tasks
+
+Every command that decrypts asks for the PIN and a touch. A command that reads several files usually needs one or two touches.
+
+### Switch the local environment
+
+```bash
+make env-stage    # or: make env-qa, make env-prod
+```
+
+This writes `.env.local` (mode 600) for the chosen environment. `make env-prod` asks for confirmation first, because your local app then works on production data. If a source cannot be decrypted, the existing `.env.local` stays as it was.
+
+### Change a value
+
+```bash
+make env-edit NAME=staging
+```
+
+`NAME` is `shared`, `staging`, `qa`, `production` or `nexus`. SOPS opens the decrypted file in `$EDITOR` from a temporary file, encrypts it again when you save and close, and removes the temporary file. Then `make env-check` runs; for `nexus`, `.env.nexus.local` is written again as well.
+
+Commit the changed `secrets/*.enc.env` file. A graphical editor has to wait until the file is closed, for example `EDITOR="code --wait"`.
+
+After changing an app value, run `make env-stage` (or the target of your environment) again so `.env.local` picks it up.
+
+### Add a new key
+
+1. **Catalog:** add the key to `config/env/schema.yaml` with its layer, `secret`, environments and deploy target.
+2. **Templates:** run `make env-examples` to regenerate `.env.example` and `.env.shared.example`.
+3. **Value:** run `make env-edit NAME=staging`, and the same for every other environment that needs the key.
+4. **Commit** the catalog, the templates and the encrypted files together.
+
+Steps 1 and 2 contain no values, so an agent can do them. Step 3 is yours.
+
+### Update a deployed value
+
+The encrypted files feed local work and scripts. Netlify and GitHub Actions keep **their own copies**: editing a file does not deploy the value. Set it at the target the catalog names, then compare:
+
+```bash
+make env-check REMOTE=1
+```
+
+This also checks Netlify and GitHub. The output names keys, never values. GitHub does not return the values of secrets, so for those only the presence is checked.
+
+### Rotate a secret {{ id: 'rotate-a-secret' }}
+
+1. Create the new value at the provider.
+2. Replace it with `make env-edit NAME=...` in each environment that uses it.
+3. Update Netlify or GitHub where the catalog lists a deploy target.
+4. Commit, and revoke the old value at the provider.
+
+Revoking is the step that counts: the old value stays in the git history, encrypted.
+
+### Remove a key {{ id: 'remove-a-key' }}
+
+1. Delete the line with `make env-edit NAME=...` in each environment.
+2. Remove the value from Netlify or GitHub.
+3. Remove the key from `config/env/schema.yaml`, or set `status: dead`. While a dead key still exists somewhere, `make env-check` reports it as `dead-key`.
+
+## Recipients
+
+A recipient is a public key a file is encrypted for. Any single matching private key can decrypt the file. The list is `config/env/sops-recipients.yaml`:
+
+```yaml
+recipients:
+  - {name: operator-yubikey, class: operator, age: age1tag...}
+  - {name: offline-backup, class: backup, age: age1...}
+```
+
+| Class | Required | Purpose |
+| --- | --- | --- |
+| `operator` | yes, on every file | Daily use: a YubiKey held by a person |
+| `backup` | yes, on every file | Recovery: an age key kept offline |
+| `key-service` | optional | A key service such as OpenBao or Vault Transit |
+| `cloud-kms` | optional | A cloud key management service |
+
+`operator` and `backup` work without any network service, so an outage never locks you out. The NEXUS-APP scripts render age recipients only today; the two optional classes are reserved for later.
+
+**Agents are never recipients.**
+
+### Limit a recipient to some files
+
+Use `files` to give production its own key:
+
+```yaml
+  - {name: prod-operator, class: operator, age: age1tag..., files: [production]}
+```
+
+This adds a recipient to that file only. To keep the daily key out of production, limit it as well, for example `files: [shared, staging, qa, nexus]`.
+
+### Apply a change
+
+```bash
+make env-sops-config    # render .sops.yaml from the list
+make env-rekey          # re-encrypt every file for the new set
+make env-recipients     # verify: recipients per file
+```
+
+`make env-sops-config` refuses to write when a file would have no `operator` or no `backup`. Never edit `.sops.yaml` by hand. Commit the list, `.sops.yaml` and all rekeyed files together.
+
+## YubiKey lifecycle {{ id: 'yubikey-lifecycle' }}
+
+### Create an identity {{ id: 'create-an-identity' }}
+
+**Set a PIV PIN first** if the key still has the factory default `123456`. Use the Yubico Authenticator app, or the YubiKey Manager CLI:
+
+```bash
+ykman piv access change-pin
+```
+
+Three wrong PINs lock the key until you unblock it with the PUK, so change the default PUK too (`ykman piv access change-puk`) and store it safely. Then create the identity:
+
+```bash
+age-plugin-yubikey --generate --name nexus-sops --pin-policy once --touch-policy cached
+```
+
+The output contains the identity stub and the recipient (`age1tag...`). `age-plugin-yubikey --list` shows the recipient again at any time. It also prints the serial number: do not paste the full output into tickets or chats.
+
+### Create the offline backup key
+
+Do this once per project, writing straight to the offline medium:
+
+```bash
+age-keygen -o /path/to/offline-medium/nexus-backup.txt
+```
+
+The command prints the public key. Only that goes into the recipient list, with class `backup`. Never copy the key file to your machine or into the repository. With `-pq`, age creates a post-quantum hybrid key instead; SOPS accepts both kinds in the same file.
+
+### Add a second or replacement key {{ id: 'add-a-second-or-replacement-key' }}
+
+1. [Create an identity](#create-an-identity) on the new YubiKey.
+2. Add its recipient to `config/env/sops-recipients.yaml` with class `operator`.
+3. Run `make env-sops-config`, then `make env-rekey` **with a key that can already decrypt**.
+4. Commit the list, `.sops.yaml` and the rekeyed files.
+5. Add the stub of the new key to `keys.txt`, as in the [first setup](#first-setup-on-a-machine).
+
+A second YubiKey in a safe place is the easiest protection against losing the first one.
+
+### Lost or broken key
+
+**You have a second key:** delete the lost key from the recipient list, then run `make env-sops-config` and `make env-rekey`, and commit.
+
+**You have only the offline backup:**
+
+1. Connect the offline medium and point SOPS at the backup key, for this shell only:
+   ```bash
+   export SOPS_AGE_KEY_FILE=/path/to/offline-medium/nexus-backup.txt
+   ```
+2. Replace the lost key in the recipient list with the recipient of a new YubiKey.
+3. Run `make env-sops-config`, `make env-rekey` and `make env-recipients`, then commit.
+4. Run `unset SOPS_AGE_KEY_FILE`, disconnect the medium, and test with the new YubiKey.
+
+<Note>
+  Rekeying does not reach into the git history: a removed key can still decrypt older commits. If a key was lost or stolen and not just broken, [rotate the secrets](#rotate-a-secret) it could read.
+</Note>
+
+## Migrating from plaintext files
+
+Start with the catalog, the recipient list with `operator` and `backup`, and `make env-sops-config`. Then go file by file:
+
+1. **Encrypt.** The plaintext file stays for now:
+   ```bash
+   make env-encrypt NAME=staging
+   ```
+2. **Compare.** `make env-check` must report `plaintext-leftover` with "same values". On `plaintext-differs` it lists the keys that differ, by name; fix them before you go on. For `nexus`, the check must not report `nexus-env-differs`.
+3. **Delete** the plaintext file and its backup copies (`*.bak-*`, `*.old`). For `nexus`, the generated `.env.nexus.local` stays.
+4. **Commit** the encrypted file.
+
+Keep `.env*` in `.gitignore`, with exceptions only for the templates. If a plaintext env file was ever committed, encrypting it now does not help: [rotate](#rotate-a-secret) those values.
+
+## Checks and findings
+
+`make env-check` compares the files with the catalog and prints key names only. Errors exit with code 1. Findings do not fail the run unless you set `STRICT=1`.
+
+| Name | Level | Meaning | What to do |
+| --- | --- | --- | --- |
+| `plaintext-leftover` | finding | A plaintext file still exists next to its encrypted source | "same values": delete it. "not compared": make decryption work first |
+| `plaintext-differs` | error | The plaintext file and the encrypted source hold different values | Decide which value is right, fix it with `make env-edit`, then delete the plaintext file |
+| `not-decrypted` | finding | No `sops` or no usable key; the keys of that file were not checked | Enter the devbox, plug in the YubiKey, check `keys.txt` and the [recipients](#recipients) |
+| `unencrypted-value` | error | A file under `secrets/` stores a value in clear | Do not commit. Encrypt it again; if it was already pushed, rotate the value |
+| `sops-metadata` | error | A file under `secrets/` is not a SOPS file | Move the plaintext out of `secrets/` and create the file with `make env-encrypt` |
+| `nexus-env-missing` | info | `.env.nexus.local` is not generated yet | `make nexus-env` |
+| `nexus-env-stale` | finding | `.env.nexus.local` is older than its source | `make nexus-env` |
+| `nexus-env-differs` | finding | `.env.nexus.local` holds other values than its source | Move wanted changes into the source with `make env-edit NAME=nexus`, then `make nexus-env` |
+| `unknown-key` | error | A key is not in the catalog | Add it to `config/env/schema.yaml`, or remove it |
+| `dead-key` | finding | A retired key still exists | [Remove it](#remove-a-key) |
+
+`not-decrypted` is only a finding, so a green exit code alone does not prove that the values were checked. Look for it in the output.
+
+`make env-recipients` has its own names: `recipient-missing` and `recipient-extra` (run `make env-rekey`), `recipient-unknown` (a file is encrypted for a key that is not in the list) and `recipient-class` (no `operator` or no `backup`).
+
+## Agents and safety
+
+**Decrypting needs a person.** An agent has no key, and the PIN prompt needs a terminal and a touch. The agent prepares the change (catalog, templates, scripts) and asks you to run the decrypting step.
+
+**Generated files are plaintext.** Keep agents away from them with the project setting:
+
+1. Open the project in the hub, choose **Edit**, then **Agent Setup**.
+2. Set **Env files** to **Deny secret env files**. The default is Allow.
+3. Run `nexus pull`.
+
+The same from the CLI: `nexus env set claude.env-read deny`, then `nexus pull`. The setting exists since NEXUS-APP 0.21.1.
+
+The pull writes read rules into `.claude/settings.json`. They cover `.env`, `.env.local`, `.env.*.local`, the usual environment names (such as `.env.shared`, `.env.staging`, `.env.production`, `.env.qa`) and backup copies, including dated ones such as `.env.local.bak-20260101` (the dated copies and `.env.qa` since 0.22.0). Templates such as `.env.example` stay readable. A secret file with an unusual name is not covered.
+
+The setting does not hide what an agent needs to run: `nexus run` still passes the values of `.env.nexus.local` to the agent process. Keep only the [nexus layer](/cli#env-file-layers) in it.
+
+**The pre-commit guard** refuses a file under `secrets/` that has no SOPS metadata or holds a value in clear. After that, gitleaks scans the staged changes. The guard only runs when `core.hooksPath` is set, see [first setup](#first-setup-on-a-machine).
+
+**No plaintext fallback.** When an encrypted source exists, the scripts ignore a plaintext file with the same role. Without `sops` or a usable key they stop with an error. A fallback would silently use old values, and it would give everyone a reason to keep plaintext copies.
+
+**CI does not decrypt these files.** It uses its own GitHub Actions secrets.
+
+## Command reference
+
+| Command | Needs the key | Does | Underlying command |
+| --- | --- | --- | --- |
+| `make env-stage`, `env-qa`, `env-prod` | yes | Writes `.env.local` | `sops decrypt`, merged with the common values |
+| `make nexus-env` | yes | Writes `.env.nexus.local` | `sops decrypt secrets/nexus.enc.env` |
+| `make env-edit NAME=...` | yes | Edits, re-encrypts, checks | `sops edit secrets/staging.enc.env` |
+| `make env-check` | yes | Compares files and catalog, names only | project script |
+| `make env-rekey` | yes | Applies a recipient change to every file | `sops updatekeys` per file |
+| `make env-encrypt NAME=...` | only for the check that follows | First encryption of a plaintext file | `sops encrypt --filename-override secrets/staging.enc.env .env.staging` |
+| `make env-recipients` | no | Lists and checks recipients per file | project script |
+| `make env-sops-config` | no | Renders `.sops.yaml` | project script |
+| `make env-examples` | no | Regenerates the templates | project script |
+
+For direct `sops` calls, add `--input-type dotenv --output-type dotenv`. `sops decrypt` prints the values to the terminal: never run it in an agent session, and redirect it only into a git-ignored file with mode 600.
+
+## Planned
+
+`nexus run` is planned to decrypt `secrets/nexus.enc.env` in memory. The generated `.env.nexus.local` then goes away. This is not available yet; until then, run `make nexus-env` after a change.
