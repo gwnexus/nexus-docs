@@ -15,6 +15,7 @@ export const sections = [
   { title: 'Checks and findings', id: 'checks-and-findings' },
   { title: 'Agents and safety', id: 'agents-and-safety' },
   { title: 'Command reference', id: 'command-reference' },
+  { title: 'Project setting', id: 'project-setting' },
   { title: 'Planned', id: 'planned' },
 ]
 
@@ -375,8 +376,21 @@ The setting does not hide what an agent needs to run: `nexus run` still passes t
 
 For direct `sops` calls, add `--input-type dotenv --output-type dotenv`. `sops decrypt` prints the values to the terminal: never run it in an agent session, and redirect it only into a git-ignored file with mode 600.
 
+## Project setting {{ id: 'project-setting' }}
+
+Since NEXUS-APP 0.22.1, the project setting `policy.env_secrets` records where `nexus run` takes its env values from. Find it on the project's Directives page under **Project settings > Env values for nexus run**.
+
+| Value | In the hub | Meaning |
+| --- | --- | --- |
+| `plain` | Plain file (default) | `nexus run` reads `.env.nexus.local` |
+| `sops` | Encrypted with SOPS | For a nexus-cli version that supports the setting: `nexus run` decrypts `secrets/nexus.enc.env` and never falls back to the plaintext file |
+
+No project is switched automatically.
+
+<Note>
+  Do not rely on `sops` yet. No released nexus-cli version supports the setting, and versions without support ignore it: `nexus run` keeps reading the plaintext `.env.nexus.local`.
+</Note>
+
 ## Planned
 
-A project setting `policy.env_secrets` is planned, with the values `plain` (default) and `sops`. It will mark the projects that use encrypted env files. There is no version for it yet; today, the choice is made in the repository alone.
-
-`nexus run` is planned to decrypt `secrets/nexus.enc.env` in memory. The generated `.env.nexus.local` then goes away. This is not available yet; until then, run `make nexus-env` after a change.
+A later nexus-cli version will decrypt `secrets/nexus.enc.env` in memory for projects set to `sops`. The generated `.env.nexus.local` then goes away. This is not released yet; until then, run `make nexus-env` after a change.

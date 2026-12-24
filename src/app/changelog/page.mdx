@@ -4,6 +4,7 @@ export const metadata = {
 }
 
 export const sections = [
+  { title: 'v0.22.1', id: 'v0-22-1' },
   { title: 'v0.22.0', id: 'v0-22-0' },
   { title: 'v0.21.1 - v0.21.7', id: 'v0-21-1-v0-21-7' },
   { title: 'v0.21.0', id: 'v0-21-0' },
@@ -49,6 +50,17 @@ export const sections = [
 # Changelog
 
 Full release history for the Nexus platform and its tools. {{ className: 'lead' }}
+
+---
+
+## v0.22.1
+
+**A project setting for encrypted env values.** Released 2026-12-24. Full list: the `[0.22.1]` section of the NEXUS-APP `CHANGELOG.md`.
+
+### Added
+
+- **Env values for nexus run:** the project setting `policy.env_secrets` (`plain` by default, or `sops`) under Directives, Project settings. A project set to `sops` lets `nexus run` decrypt `secrets/nexus.enc.env` and never fall back to the plaintext file. No project is switched automatically.
+- **Not usable yet:** the setting needs a nexus-cli version that supports it, and none is released. Older versions ignore it. See [Env Setup](/env-setup#project-setting).
 
 ---
 

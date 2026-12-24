@@ -4,7 +4,11 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 
 ---
 
-## Unreleased (with the NEXUS-APP 0.22.0 docs)
+## 2026-12-24
+
+- NEXUS-APP 0.22.1: `env-setup` (project setting `policy.env_secrets` is available, the nexus-cli part is not released); `project-settings`: row for the setting; `changelog`: v0.22.1; `roadmap`: patch release line
+
+### With the NEXUS-APP 0.22.0 docs
 
 - New page `invitations` (ADR-0174 to ADR-0176): sending, accepting, welcome wizard, limits, troubleshooting
 - New page `work-hierarchy` (ADR-0180): epics, release lines, typed links, task categories, test plans and runs, MCP tools, errors

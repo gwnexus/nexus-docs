@@ -31,6 +31,7 @@ Since v0.16.0, common standards are no longer written as project directives. A p
 | Personal address | `policy.personal_address` | `true` / `false` | SHOULD | Address the user by the nickname (or first name) from the agent file (in Claude Code projects from the personal rule file) where it adds warmth or clarity. |
 | Shadow level | `policy.shadow` | `off`, `ai`, `nexus` | MUST (`nexus` only) | See [Shadow levels](#shadow-levels). |
 | Workspace shadow | `policy.shadow_workspace` | `true`, `false`, unset | none | No rule; keeps the devbox workspace out of git. See [Workspace shadow](#workspace-shadow). |
+| Env values for nexus run | `policy.env_secrets` | `plain` (default), `sops` | none | No rule. Since NEXUS-APP 0.22.1; no released nexus-cli version supports `sops` yet. See [Env Setup](/env-setup#project-setting). |
 | Dispatch automation | `policy.dispatch_automation` | `off` (unset), `notify` | none | No rule of its own. Selects the Dispatch engine: unset is Indirect, `notify` is Automatic. With project links, `notify` also brings the [automatic directive](/directives#automatic-directive-for-linked-projects). See [Dispatch engines](/dispatch/engines#policy-dispatch-automation). |
 
 `policy.dispatch_automation` (v0.19.0) is usually set on the project's [Dispatch Control](/dispatch/control) page or in the project wizard. The values `attended` and `autonomous` are reserved for later releases. The project pause (Dispatch Control > Settings) is stored separately and keeps this value for the resume.
