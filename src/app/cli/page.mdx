@@ -567,7 +567,13 @@ nexus dispatch status             # one-off view of incoming and outgoing Dispat
 
 ## Upgrading
 
-For NEXUS-APP 0.22.0, use nexus-cli **0.55.0**:
+For NEXUS-APP 0.22.0, use nexus-cli **0.55.0** as soon as its stable version is out.
+
+<Note>
+  nexus-cli 0.55.0 is currently available as a pre-release only; the latest stable version is 0.54.0. The changes below apply from 0.55.0.
+</Note>
+
+What changes with 0.55.0:
 
 - **Start gate:** a project on the Nexus Gateway starts only with a confirmed payer and a current answer from Nexus, so not with `--no-db` or offline. Other projects still start offline with the answer of the last `nexus pull`.
 - **Exit codes** of `nexus preflight`, `nexus status` and `nexus run`: 0 ready, 10 refused by the start gate, 11 a check failed or changes are pending, 20 not linked or not logged in, 30 Nexus not reachable, 1 unexpected error. Check scripts that expected 0 or 1. `--json` prints one object.

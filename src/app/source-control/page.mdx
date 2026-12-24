@@ -63,7 +63,7 @@ Since NEXUS-APP 0.22.0 (ADR-0181) a project says whether CodeRabbit reviews its 
        labels: ["review"]
    ```
 
-The file in the repository decides what the bot does. With nexus-cli 0.55.0 and `git.pr-review.manage-config` set to `true`, `nexus pull` writes this block for you and leaves the rest of the file as it is.
+The file in the repository decides what the bot does. With nexus-cli 0.55.0 ([not yet stable](/cli#upgrading)) and `git.pr-review.manage-config` set to `true`, `nexus pull` writes this block for you and leaves the rest of the file as it is.
 
 **What follows the setting:** agents are told which pull requests the bot reviews, `/nexus-pr-draft` sets the matching label, and the skill `/nexus-coderabbit-triage` is switched on or off with the bot. You can no longer switch that skill on the Skills page. If it is missing, Source Control offers **Set up triage**.
 
@@ -174,7 +174,7 @@ The project side can also be set with [`nexus env`](/cli#commands):
 | `git.gh.repo` | Default repository (`owner/name`) for `gh repo set-default`. |
 | `git.pr-review.provider` | `none` or `coderabbit` (0.22.0). |
 | `git.pr-review.mode` | `off`, `on_request`, `release_merges` or `all_prs` (0.22.0). |
-| `git.pr-review.manage-config` | `true` lets `nexus pull` manage the `auto_review` block of `.coderabbit.yaml`; needs a provider and nexus-cli 0.55.0. |
+| `git.pr-review.manage-config` | `true` lets `nexus pull` manage the `auto_review` block of `.coderabbit.yaml`; needs a provider and nexus-cli 0.55.0 ([not yet stable](/cli#upgrading)). |
 
 ```bash
 nexus env set git.gh.repo=octo-org/hello-world
