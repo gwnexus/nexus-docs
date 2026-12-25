@@ -3,11 +3,26 @@
 
 title = "nexus-docs gitleaks config"
 
-[allowlist]
-  description = "Global allowlist"
-  # Sentry DSNs are public identifiers, not secrets
+# Without this block the config replaces the built-in rules and finds nothing.
+[extend]
+useDefault = true
+
+[[rules]]
+  id = "nexus-token"
+  description = "Nexus token (personal, node, command, runner, SIEM or project)"
+  regex = '''\bnxs_[a-z]{2,12}_[A-Za-z0-9_-]{40,}'''
+  entropy = 3.5
+  keywords = ["nxs_"]
+
+[[allowlists]]
+  description = "Sentry DSNs are public identifiers, not secrets"
   regexTarget = "match"
   regexes = [
     '''NEXT_PUBLIC_SENTRY_DSN''',
     '''SENTRY_DSN''',
   ]
+
+[[allowlists]]
+  description = "Token placeholders in the docs, such as nxs_pat_..."
+  regexTarget = "secret"
+  regexes = ['''^nxs_[a-z]{2,12}_\.{3}$''']

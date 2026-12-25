@@ -6,6 +6,7 @@ All changes to the **nexus-docs site** itself (content, structure, navigation, b
 
 ## 2026-12-25
 
+- Secret scan: `.gitleaks.toml` loads the built-in rules again and adds one for Nexus tokens; the pre-commit hook redacts findings; new workflow `secret-scan` scans the full history on every push and pull request
 - `cli`: version notes for nexus-cli 0.42.1 to 0.55.0, new section "Code signals", `nexus push --force`, `nexus code-report`, `--skip-claude-check`; `changelog`: nexus-cli v0.42.1 - v0.55.0
 - `claude-code/browser-tool`, `platform-settings`: Claude in Chrome is no longer offered since NEXUS-APP 0.22.0, project default, feature flag `browser_tools`; `feature-flags`: row for the flag
 - NEXUS-APP 0.22.1: `env-setup` (project setting `policy.env_secrets` is available, the nexus-cli part is not released); `project-settings`: row for the setting; `changelog`: v0.22.1; `roadmap`: patch release line
