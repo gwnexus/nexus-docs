@@ -34,6 +34,7 @@ Introduced in v0.12.0, feature flags let administrators grant selected users acc
 | `textract_extraction` | AWS Textract document extraction (see [Document Extraction](/textract)) |
 | `ai_hardware` | "AI Hardware (BYOHW)": Operations > AI Hardware and its node and compose routes (see [nexus-link](/nexus-link)). Changing nodes also needs a selfhosted license. Formerly `llm_bridge`. |
 | `claude_subscription` | Claude Max execution mode (experimental): Claude-only workloads run in Claude Code on the user's own subscription. |
+| `browser_tools` | Browser tools (Playwright, experimental): the [Browser Tool](/claude-code/browser-tool) setting, the `nexus-screenshots` skill and the Playwright MCP server. |
 
 Since 0.20.0 the catalogue is the only source of flag names: the admin flag API rejects any other name. The flags `nexus_encryption`, `knowledge_graph` and `ci_bridge` were removed (they had no runtime effect), and existing `llm_bridge` grants were renamed to `ai_hardware`.
 

@@ -19,7 +19,8 @@ export const sections = [
   { title: 'Directives, skills and shadow', id: 'directives-skills-and-shadow' },
   { title: 'Consent for executable content', id: 'consent-for-executable-content' },
   { title: 'Dispatches', id: 'dispatches' },
-  { title: 'Version notes 0.31.3 to 0.42.0', id: 'version-notes-0-31-3-to-0-42-0' },
+  { title: 'Code signals', id: 'code-signals' },
+  { title: 'Version notes 0.31.3 to 0.55.0', id: 'version-notes-0-31-3-to-0-55-0' },
   { title: 'Upgrading', id: 'upgrading' },
   { title: 'Import workflow', id: 'import-workflow' },
   { title: 'Workspace cache', id: 'workspace-cache' },
@@ -86,7 +87,7 @@ nexus pull               # Sync skills and agent files from the platform
 | `nexus link [--project-id <id>]` | Bind a project to the current workspace; without an id, pick the project with the arrow keys and filter as you type (0.28.12, 0.28.13) |
 | `nexus unlink` | Remove project binding from the workspace |
 | `nexus pull [--project-id <id>] [--dry-run] [--trust]` | Pull skills and config from the Nexus platform; `--dry-run` previews workspace changes, removals and the executable items it would ask about (0.28.11, 0.28.14, 0.31.0); `--trust` accepts new or changed executable content without asking (0.31.0, see [Consent for executable content](#consent-for-executable-content)) |
-| `nexus push [--adopt-local]` | Publish local workspace state back to the platform (fork-based) |
+| `nexus push [--adopt-local] [--force]` | Publish local workspace state back to the platform (fork-based); `--force` replaces a fork that changed since the last pull (0.53.0) |
 | `nexus stash save\|pop\|list` | Save, restore, or list local workspace snapshots before a `pull` or `push` |
 | `nexus project link\|rotate\|unlink\|status` | Manage the project-scoped Nexus Model Gateway inference token (`nxs_proj_*`) |
 | `nexus import` | Scan workspace for existing agentic files and import into linked project |
@@ -111,6 +112,7 @@ nexus pull               # Sync skills and agent files from the platform
 | `nexus dispatch status [--watch] [--compact] [--json]` | Read-only view of the project's incoming and outgoing Dispatches; with `--watch` it also runs the Dispatch manager (0.37.0, 0.39.0). See [Dispatches](#dispatches) |
 | `nexus dispatch runner register\|status\|pause\|resume\|revoke\|probe\|titles` | Register and control this machine's Dispatch manager for the current hub; `probe` checks whether the installed Claude Code takes notices (0.39.0); `titles on\|off` quotes the sender's title in notices, default off (0.42.0). See [Dispatch Manager](/dispatch/manager) |
 | `nexus dispatch listen [--interval <s>] [--heartbeat <s>] [--once]` | Run the Dispatch manager in the foreground, notify mode, one per hub on a machine (0.39.0, 0.40.0) |
+| `nexus code-report [--dry-run]` | Send the code-free repository summary to the hub, or print it (0.43.0). See [Code signals](#code-signals) |
 | `nexus reload` | Run `nexus pull` inside a running workspace and report what the running Claude Code session picks up live and what needs a reload or restart (0.40.1) |
 | `nexus man [command] [--out-dir DIR]` | Print the manual page of `nexus` or a command, or write one page per command (0.41.0) |
 | `nexus classification [show\|levels\|set]` | Show or change the project's confidentiality classification and what it drives; alias `nexus class` (0.35.0) |
@@ -151,7 +153,8 @@ nexus run -- --model anthropic/claude-opus-4  # pass args through
 | `--show-env` | false | Print env block then exec |
 | `--no-db` | false | Skip `af_export` API call; read `.nexus/env` from disk only |
 | `--force` | false | Skip the launch countdown/confirmation prompt |
-| `--skip-checks` | false | Skip the pre-launch check suite entirely |
+| `--skip-checks` | false | Skip the pre-launch check suite; the Claude Code and billing checks still run (0.45.0, 0.55.0) |
+| `--skip-claude-check` | false | Skip the check that Claude Code is installed and runs, for CI or headless use (0.45.0) |
 | `--exec` | false | Replace the current process image instead of spawning a child |
 | `--dispatch-pane` | on when `policy.dispatch_automation` is not `off` | Add the dispatches pane (`nexus dispatch status --watch --compact`) below the Claude Code pane of the CLAUDE tab (0.37.0, 0.39.3, 0.39.4) |
 | `--no-dispatch-pane` | false | Leave the dispatches pane out, even when the project's dispatch automation is on (0.39.3) |
@@ -537,10 +540,39 @@ nexus dispatch status             # one-off view of incoming and outgoing Dispat
 - `nexus run` reports the Dispatch manager in its pre-launch checks.
 - Since 0.39.5 the output says "Dispatch manager"; commands, files and JSON keys keep `runner`.
 
-## Version notes 0.31.3 to 0.42.0
+## Code signals
+
+Since 0.43.0, `nexus link` and `nexus run` send the hub a summary of the repository, for `nexus run` at most once per 24 hours and project. The hub uses it to suggest codebase tags, language server plugins and a devbox blueprint.
+
+- **Sent:** the tracked marker files (such as `package.json`, `Cargo.toml` or `Dockerfile`, up to three directories deep), file counts for the 30 most frequent extensions, the number of tracked files, and whether the repository holds more than Nexus files.
+- **Never sent:** file contents, other file names, repository paths and remotes.
+
+```bash
+nexus code-report --dry-run            # print the summary, send nothing
+nexus config set code_signals=false    # turn the automatic reports off
+```
+
+`NEXUS_NO_CODE_SIGNALS=1` turns them off as well.
+
+## Version notes 0.31.3 to 0.55.0
 
 | Version | Changes |
 | --- | --- |
+| **0.55.0** | A start on the Nexus Gateway path needs a current answer from Nexus that allows it; other projects still start offline. Fixed exit codes and one JSON object with `--json` for `nexus preflight`, `nexus status` and `nexus run --dry-run`, see [Upgrading](#upgrading). A warning for env file variables outside the allow-list (`[env] allow`), listed as `env_filter` in the JSON output. Dispatch epics in `nexus dispatch status` (`--only epics`, `--only no-epic`) and in notices with titles on. `nexus pull` and `nexus init` manage the review block of `.coderabbit.yaml` when the project asks for it. `NEXUS_TOKEN` logs in like `NEXUS_PRIVATE_TOKEN`. The billing check sees `ANTHROPIC_*` keys from `.env.nexus.local`, also with `--skip-checks`. Linking to another project removes the old project token, and a failed `nexus project link` keeps the old link. Fewer lost Dispatch notices. |
+| **0.54.0** | The start gate fails closed: a workspace without a recorded answer refuses an offline start and asks for `nexus pull`. `nexus run` no longer passes `--chrome` to Claude Code; the browser tool comes from the generated settings, see [Browser Tool](/claude-code/browser-tool). The restart in devbox says that installing packages can take minutes. |
+| **0.53.0** | `nexus push` refuses to replace a workspace fork that changed since the last pull and says where and when it changed; run `nexus pull` first or use `nexus push --force`. A blocked start on the Nexus Gateway is refused by `nexus run` and `nexus actors run`; `nexus pull` warns. Exclude rules cover only the workspace's own paths, not folders of the same name deeper in the repository. |
+| **0.52.1** | Shadowed projects keep devbox files that git tracks with different content (`kept:`; `--force` writes them). Hooks, settings and files you had before Nexus are not rewritten or removed. A `.claude/settings.json` that is not valid JSON is left alone. Managed plugin installs name the minimum Claude Code version. |
+| **0.52.0** | Reliability of `pull`, `push`, `status`, `stash`, `reload`, `shadow` and `deinit`: only one command changes a workspace at a time; files you edit during a pull are kept; an unreadable file is reported, not treated as missing; `nexus deinit` removes only what Nexus wrote. `-y` no longer replaces `.mcp.json` or `opencode.json`, only `--force` or `--force-unmanaged` does. `nexus pull --scope` writes only the selected parts. `nexus shadow on` takes files out of the git index only with `--untrack`. |
+| **0.51.0** | Security: credential and state files are written atomically with mode 0600; files with a token are excluded from git before they are written; API and gateway URLs with a user name or password are refused; `--show-env` and `--dry-run` mask every value from `.env.nexus.local`; consent before every install path, per MCP destination and per plugin version (expect new prompts for MCP servers and hooks you had approved); GitHub profiles never act as another account; writes and removals stay inside the workspace; the installer stops when a download or its checksum fails. |
+| **0.50.0** | `nexus classification set --force` overrides the customer level, also below it; a later `set` without `--force` makes the customer level the floor again. |
+| **0.49.0** | `nexus run` offers to register the Dispatch manager when the dispatches pane is on and it is not registered or not bound to the project. |
+| **0.48.0** | `nexus link` and `nexus init` create the git-ignored `.vault/` for screenshots. `nexus run` shows a `Devbox shell` check and offers to restart itself inside devbox. |
+| **0.47.0** | Warnings for programs that enabled Claude Code plugins need but that are not installed, in `nexus pull`, `nexus run` and `nexus doctor claude`. The start is never blocked. |
+| **0.46.0, 0.46.1** | `nexus run -- <args>` in the Zellij workspace ignores the arguments with a warning; `--plain` passes them to the tool. The `--chrome` start added here was removed in 0.54.0. |
+| **0.45.0, 0.45.1** | `nexus run` checks that Claude Code runs before it opens the workspace (`--skip-claude-check` turns this off). Replies, clarifications and blockers on a Dispatch you are working on raise a notice. |
+| **0.44.0** | `nexus actors run` and the actor panes attribute gateway usage to the Nexus session that is open at launch. |
+| **0.43.0** | [Code signals](#code-signals): a summary of the repository without code for project suggestions; `nexus code-report` sends or prints it. |
+| **0.42.1** | `nexus actors import`, `normalize` and `validate` keep `model_profile`. The Dispatch manager continues after a new registration instead of stopping. |
 | **0.42.0** | Dispatch notices without free text: id, peer project, type, priority and status, each reduced to a fixed character set, as one plain line without the untrusted-data fence; the sweep reads the title. `nexus dispatch runner titles on` quotes the title again, fenced as before; notices queued by earlier versions stay fenced. Messages use colons instead of long dashes. |
 | **0.41.0** | Security: agent-file paths from the platform must be canonical; no writes into `.git` in any spelling or through symlinks; `[plugins]` in `.nexus/config.toml` stay inside the workspace; env files and platform values never set loader, proxy, CA or `GIT_*` variables, nor `NEXUS_API_URL`, `NEXUS_TRUSTED_API_URLS`, `NEXUS_PRIVATE_TOKEN` and `NEXUS_GATEWAY_URL`; git hooks are activated only after a confirmation or `--trust`; git-tracked `.mcp.json` and `opencode.json` get an environment reference instead of the token; gateway URLs must use HTTPS. Added: plugin variable checks in `nexus preflight` and `nexus run` (needs hub 0.20.0; no variable name is sent), a Sentry live check (`--no-live` skips it; the token goes only to `sentry.io`, `*.sentry.io` or hosts in `NEXUS_TRUSTED_SENTRY_HOSTS`), MCP package versions in `nexus doctor claude`, a Sentry host warning in the consent prompt, and `nexus man`. Shorter help; `ANTHROPIC_*` and `*_BASE_URL` variables only from `.env.nexus.local`; tracked env files are ignored. |
 | **0.40.3** | Notices no longer echo the bound project's own replies, status changes or resolutions, name the project that wrote the event, and are dropped for a closed Dispatch. A binding registered with `--project` reaches every running session linked to that project. `nexus dispatch runner status` shows how many sessions each binding reaches; a hint when the project has no links yet. |
@@ -641,9 +673,12 @@ Since v0.14.1 and v0.16.6, `nexus run` also auto-syncs the MCP credentials baked
 ```bash
 nexus push                  # publish local changes as a fork
 nexus push --adopt-local    # first-time bootstrap: adopt local state as the project baseline
+nexus push --force          # replace the fork even if it changed since the last pull
 ```
 
 `nexus push` requires a prior `nexus pull` for the current project (an origin guard prevents pushing from a workspace that was never synced from the platform).
+
+Since 0.53.0, a push is refused when the fork was edited in the hub or pushed from another machine since your last pull. Run `nexus pull` first, or replace the fork with `nexus push --force`.
 
 ### nexus stash
 

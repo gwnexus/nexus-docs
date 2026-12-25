@@ -17,14 +17,18 @@ export const sections = [
 
 Give the agent a browser: repeatable screenshots in light and dark from a shot list, and interactive browsing, also behind a login. {{ className: 'lead' }}
 
-The browser tool is a personal setting (ADR-0158). It applies to every Claude Code project you open with the Claude Code Experience, not only to projects with the Zellij workspace.
+The browser tool is a personal setting with a project default (ADR-0158, ADR-0167). Your own choice applies to every Claude Code project you open with the Claude Code Experience, not only to projects with the Zellij workspace.
+
+<Note>
+  The browser tool is experimental. The setting shows only for users with the feature flag `browser_tools`, see [Feature Flags](/feature-flags). Without the flag, `nexus pull` delivers neither the skill nor the MCP server, whatever the project sets.
+</Note>
 
 ## Overview
 
 | Choice | What you get |
 | --- | --- |
-| **None** | No browser tooling. |
-| **Claude in Chrome** | Claude Code starts with `--chrome` and uses the Chrome extension. Needs a running desktop Chrome with the extension, signed in to the same account; not headless and not repeatable. |
+| **Project default** | What the project sets under Claude Code Experience > Workspace: None or Playwright. |
+| **None** | No browser tooling, whatever the project sets. |
 | **Playwright** | The `nexus-screenshots` skill and a Playwright MCP server (see below). Runs headless, needs no desktop Chrome session. |
 
 With **Playwright** you get two parts:
@@ -40,7 +44,9 @@ Use the runner when you need the same screenshots again, for example for a revie
 
 ## Choosing the browser tool
 
-1. Open **My Settings** in the hub and pick **Browser tool**: None, Claude in Chrome or Playwright. This choice replaces the former "Claude in Chrome (experimental)" switch; if you had that switched on, it shows as **Claude in Chrome**.
+**Claude in Chrome is no longer offered** since NEXUS-APP 0.22.0. If you had chosen it, your choice now uses Playwright: run the [one-time setup](#one-time-setup), then save the setting to confirm it.
+
+1. Open **My Settings** in the hub and pick **Browser tool**: Project default, None or Playwright.
 2. Run `nexus pull` in the project to fetch the skill and the MCP server block.
 3. Start a new workspace with `nexus run`. A running Claude Code session does not pick up the change.
 
